@@ -27,7 +27,8 @@
  --es-field-focus-border:color-mix(in srgb,var(--es-heading) 40%,transparent);
  --es-focus-ring:color-mix(in srgb,var(--es-focus) 40%,transparent);
  --es-error-ring:color-mix(in srgb,var(--es-error-text) 25%,transparent);
- --es-placeholder-soft:color-mix(in srgb,var(--es-secondary) 60%,transparent);
+ /* Field placeholders read at ≥4.5:1 on any field background (5.49:1 light, 5.8:1 dark on --es-field): one opaque placeholder tone. */
+ --es-placeholder-soft:var(--es-placeholder);
  /* Quiet interaction tints shared by outline/ghost pills, chips and dismiss controls. */
  --es-hover-soft:color-mix(in srgb,var(--es-subtle) 60%,transparent);
  --es-remove-hover:color-mix(in srgb,var(--es-heading) 8%,transparent);

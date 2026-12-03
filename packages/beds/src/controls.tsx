@@ -321,7 +321,7 @@ function FieldNotes({ id, description, warning, error, reserveErrorLine, product
 
 /* Text entry: soft structural border (fieldBorder="soft" default) and, on focus, a heading-tinted border plus a 2px soft ring
    (beUI input, adopted from the reference app). The transparent outline keeps a visible Highlight ring in forced-colors mode. */
-const TEXT_INPUT_BASE = 'box-border w-full min-w-0 tracking-normal border border-solid border-field-border bg-field text-input-text placeholder:text-[color:var(--es-placeholder-soft)] transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none disabled:opacity-60 disabled:cursor-not-allowed read-only:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-transparent focus-visible:border-[color:var(--es-field-focus-border)] focus-visible:shadow-[0_0_0_2px_var(--es-focus-ring)] aria-[invalid=true]:border-[color:var(--es-error-text)] aria-[invalid=true]:shadow-[0_0_0_2px_var(--es-error-ring)] aria-[invalid=true]:focus-visible:border-[color:var(--es-error-text)] aria-[invalid=true]:focus-visible:shadow-[0_0_0_2px_var(--es-error-ring)]';
+const TEXT_INPUT_BASE = 'box-border w-full min-w-0 tracking-normal border border-solid border-field-border bg-field text-input-text placeholder:text-[color:var(--es-placeholder-soft)] transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-transparent focus-visible:border-[color:var(--es-field-focus-border)] focus-visible:shadow-[0_0_0_2px_var(--es-focus-ring)] aria-[invalid=true]:border-[color:var(--es-error-text)] aria-[invalid=true]:shadow-[0_0_0_2px_var(--es-error-ring)] aria-[invalid=true]:focus-visible:border-[color:var(--es-error-text)] aria-[invalid=true]:focus-visible:shadow-[0_0_0_2px_var(--es-error-ring)]';
 const TEXT_INPUT_SETTINGS = 'h-9 py-1 px-2.5 text-sm leading-[20px] rounded-lg pointer-coarse:h-11 pointer-coarse:py-0 pointer-coarse:text-[16px] pointer-coarse:leading-6';
 const TEXT_INPUT_CONNECTION = 'h-10 py-1 px-4 text-[14px] leading-4 rounded-xl pointer-coarse:h-10 pointer-coarse:text-[16px] pointer-coarse:leading-6';
 /** beUI `input` anatomy (https://beui.dev/r/input): 44px pill, 14px inline padding, 16px text on every pointer. */
@@ -337,7 +337,7 @@ const ACTION_PILL_SIZE = {
   settings: 'h-9 ps-2.5 pe-0.5 rounded-lg text-sm leading-[20px] pointer-coarse:h-11 pointer-coarse:text-[16px] pointer-coarse:leading-6',
   connection: 'h-10 ps-4 pe-1 rounded-xl text-[14px] leading-4 pointer-coarse:text-[16px] pointer-coarse:leading-6',
 } as const;
-const ACTION_PILL_INPUT = 'min-w-0 flex-1 self-stretch m-0 p-0 border-0 bg-transparent text-input-text [font:inherit] tracking-normal placeholder:text-[color:var(--es-placeholder-soft)] focus:outline-none disabled:cursor-not-allowed read-only:text-muted-foreground';
+const ACTION_PILL_INPUT = 'min-w-0 flex-1 self-stretch m-0 p-0 border-0 bg-transparent text-input-text [font:inherit] tracking-normal placeholder:text-[color:var(--es-placeholder-soft)] focus:outline-none disabled:cursor-not-allowed';
 const FIELD_STACK_PRODUCT = 'grid gap-1.5 min-w-0';
 const FIELD_STACK_SETTINGS = 'grid gap-2 min-w-0';
 const FIELD_LABEL_PRODUCT = 'px-1 text-[14px] leading-5 font-medium tracking-normal text-[color:var(--es-heading)]';
