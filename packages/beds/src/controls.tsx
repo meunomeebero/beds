@@ -326,7 +326,7 @@ const TEXT_INPUT_SETTINGS = 'h-9 py-1 px-2.5 text-sm leading-[20px] rounded-lg p
 const TEXT_INPUT_CONNECTION = 'h-10 py-1 px-4 text-[14px] leading-4 rounded-xl pointer-coarse:h-10 pointer-coarse:text-[16px] pointer-coarse:leading-6';
 /** beUI `input` anatomy (https://beui.dev/r/input): 44px pill, 14px inline padding, 16px text on every pointer. */
 const TEXT_INPUT_FIELD = 'h-11 py-0 px-3.5 text-[16px] leading-6 rounded-full';
-/** Product text area: grows with what is written from a 96px floor up to 280px, then scrolls inside (`field-sizing: content` in controls.css), so a long text never pushes the actions or notes below away. */
+/** Product text area: grows with what is written from a 96px floor up to 280px, then scrolls inside (`field-sizing: content` in controls.css). While focused, typing keeps the field's foot (its last note, or the field) in view as it grows. */
 const TEXT_AREA_FIELD = 'min-h-24 py-2.5 px-3.5 text-[16px] leading-6 rounded-[20px]';
 const TEXT_AREA_SETTINGS = 'min-h-25 py-2 px-2.5 text-sm leading-[20px] rounded-lg pointer-coarse:text-[16px] pointer-coarse:leading-6';
 /* A field with an inline action draws the pill on a wrapper so typed text never runs under the button: the ring follows the input's
@@ -342,6 +342,37 @@ const FIELD_STACK_PRODUCT = 'grid gap-1.5 min-w-0';
 const FIELD_STACK_SETTINGS = 'grid gap-2 min-w-0';
 const FIELD_LABEL_PRODUCT = 'px-1 text-[14px] leading-5 font-medium tracking-normal text-[color:var(--es-heading)]';
 const FIELD_LABEL_SETTINGS = 'text-sm font-medium leading-4 tracking-normal text-foreground';
+
+/**
+ * A product text area grows while the person types (96px up to 280px). Growth alone does not move the page, so typing at
+ * the end of a field near the viewport edge or a sticky bar hid the new line and the notes under it. Only when the field
+ * just grew and the caret is collapsed at the end of the value (a soft-wrapped paragraph has no '\n' to mark its last line),
+ * bring the field's foot (the lowest rendered note, such as a character count, else the field) in view with `block: 'nearest'`. Any other edit keeps the browser's own caret scrolling, so editing
+ * earlier text is never scrolled away. A consumer with a sticky bar reserves its height with `scroll-padding-block-end` on
+ * the scroller.
+ */
+function useFollowGrowth(ref: RefObject<HTMLTextAreaElement | null>, value: string, enabled: boolean) {
+  const lastHeight = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const field = ref.current;
+    if (!enabled || !field) return;
+    const height = field.getBoundingClientRect().height;
+    const grew = lastHeight.current !== null && height > lastHeight.current + 0.5;
+    lastHeight.current = height;
+    if (!grew || field.ownerDocument.activeElement !== field) return;
+    const end = field.value.length;
+    if (field.selectionStart !== end || field.selectionEnd !== end) return;
+    const stack = field.parentElement;
+    let foot: Element = field;
+    let bottom = field.getBoundingClientRect().bottom;
+    for (const node of stack ? [...stack.querySelectorAll('*')] : []) {
+      if (node === field || field.contains(node) || node.getClientRects().length === 0) continue;
+      const nodeBottom = node.getBoundingClientRect().bottom;
+      if (nodeBottom > bottom + 0.5) { foot = node; bottom = nodeBottom; }
+    }
+    foot.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [ref, value, enabled]);
+}
 
 /** Shake the field once when a new error appears — beUI `input` values (6px, 450ms) with a reduce-motion guard. */
 function useErrorShake<T extends HTMLElement>(error?: string) {
@@ -398,6 +429,7 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
   const inputRef = useErrorFocus<HTMLTextAreaElement>(error, focusOnError);
   const shakeRef = useErrorShake<HTMLDivElement>(error);
   const product = purpose === 'field';
+  useFollowGrowth(inputRef, value, product);
   return <div className={product ? FIELD_STACK_PRODUCT : FIELD_STACK_SETTINGS} ref={shakeRef}>
     <label htmlFor={id} className={product ? FIELD_LABEL_PRODUCT : FIELD_LABEL_SETTINGS}>{label}</label>
     <textarea ref={node => { inputRef.current = node; setForwardedRef(forwardedRef, node); }} id={id} name={name} autoComplete={autoComplete} inputMode={inputMode} spellCheck={spellCheck} maxLength={maxLength} value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} disabled={disabled} readOnly={readOnly} aria-invalid={Boolean(error) || undefined} aria-describedby={describedBy} data-purpose={purpose} className={cn('es-textarea', TEXT_INPUT_BASE, product ? TEXT_AREA_FIELD : TEXT_AREA_SETTINGS, 'resize-y align-top')} />

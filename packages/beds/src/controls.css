@@ -4,8 +4,9 @@
 /* TextField / TextAreaField / DateField / SearchField: beUI `input` anatomy in controls.tsx. Soft border by default, focus = heading-tinted
    border + 2px soft ring (no hard outline), error = error border + ring, one-shot shake and a message that settles in from a blur. */
 
-/* Product text areas grow with what is written (the reference app's editor): the page scrolls, never the field, so the resize
-   grip goes away where the browser can size the box to its content. Elsewhere the native vertical resize stays. */
+/* Product text areas grow with what is written (the reference app's editor) from 96px up to 280px, then scroll inside; the
+   resize grip goes away where the browser can size the box to its content. Elsewhere (no field-sizing) the field keeps its
+   96px floor and the native vertical resize, which the 280px cap below does not limit. */
 @supports (field-sizing:content){.es-root .es-textarea[data-purpose="field"]{field-sizing:content;resize:none;max-block-size:280px;overflow-y:auto}}
 
 /* Checkbox / Switch: Tailwind + motion in controls.tsx; marks keep the functional --es-control-border. */
