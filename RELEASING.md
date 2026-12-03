@@ -15,7 +15,15 @@ Read next: [Artifact validation](docs/design/espaco-library/ARTIFACT-VALIDATION.
 
 Rollback: select the previous known release URL/integrity, reinstall and rerun app gates. Do not mutate the old release.
 
-## Candidate (unreleased) — 0.3.0-rc.8 (readable field placeholders)
+## Candidate (unreleased) — 0.3.0-rc.9 (Select options are 44px touch targets)
+
+Not tagged, not published: a release needs the owner's OK. Over rc.8: with a coarse pointer, each `Select` option is at
+least 44px tall (it was 28px; rows sit 2px apart, so the target cannot grow invisibly past its row). Text, padding and the
+desktop list are unchanged; on touch the list is taller. Compact buttons' touch extension was 5px past their 1px border
+(42px for a 32px pill); it is 6px now, so the target is 44px as documented. Also: the `--es-placeholder-soft` comment and `COMPONENTS.md` no
+longer describe the pre-rc.8 60% placeholder. Consumer migration from rc.8: none.
+
+## Previous candidate — 0.3.0-rc.8 (readable field placeholders)
 
 Not tagged, not published: a release needs the owner's OK. Over rc.7: `--es-placeholder-soft` (product text inputs,
 text areas, inline-action fields, search fields and the search dialog) is the opaque `--es-placeholder` instead of 60% of
