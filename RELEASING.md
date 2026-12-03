@@ -15,7 +15,17 @@ Read next: [Artifact validation](docs/design/espaco-library/ARTIFACT-VALIDATION.
 
 Rollback: select the previous known release URL/integrity, reinstall and rerun app gates. Do not mutate the old release.
 
-## Candidate (unreleased) — 0.3.0-rc.7 (text area follows typing)
+## Candidate (unreleased) — 0.3.0-rc.8 (readable field placeholders)
+
+Not tagged, not published: a release needs the owner's OK. Over rc.7: `--es-placeholder-soft` (product text inputs,
+text areas, inline-action fields, search fields and the search dialog) is the opaque `--es-placeholder` instead of 60% of
+`--es-secondary` over transparent. Placeholder contrast on `--es-field` goes from 2.46:1 to 5.49:1 (light) and from
+2.93:1 to 5.8:1 (dark), and no longer depends on what sits behind the field. Read-only product
+fields drop their muted text and show the value in `--es-input-text` (a locked value reads as a value, not an example);
+disabled fields keep `opacity` and stay lighter than the active placeholder. Size, weight and copy are unchanged. Consumer
+migration from rc.7: none; a consumer that relied on the lighter placeholder tone reads `--es-placeholder` now.
+
+## Previous candidate — 0.3.0-rc.7 (text area follows typing)
 
 Not tagged, not published: a release needs the owner's OK. Over rc.6: when a focused product `TextAreaField` (`field`)
 grows and the caret is collapsed at the end of the text (typing at the end), the field brings its foot (the lowest rendered note, such as a
