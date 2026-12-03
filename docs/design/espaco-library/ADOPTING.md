@@ -43,7 +43,7 @@ From 0.3.0-rc.1, the visual defaults changed but the APIs still compile:
 
 From 0.3.0-rc.2:
 - **Modal motion.** `Dialog`/`Drawer` `motionPreset` defaults to `elastic`. Replace `motionPreset="default"` with `"quiet"`, and pass `quiet` only where a modal must keep the 0.2 fade.
-- **Other changes:** `TextAreaField` grows with its content, `EmptyStateCard` uses the outline action, `Breadcrumbs` use the beUI anatomy, and `Notice` dismiss is 32px.
+- **Other changes:** `TextAreaField` grows with its content (96px floor, 280px cap, then scrolls inside), `EmptyStateCard` uses the outline action, `Breadcrumbs` use the beUI anatomy, and `Notice` dismiss is 32px.
 
 0.3.0-rc.3 is additive:
 - 22 new components and 20 tokens.

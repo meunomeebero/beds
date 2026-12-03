@@ -6,7 +6,7 @@
 
 /* Product text areas grow with what is written (the reference app's editor): the page scrolls, never the field, so the resize
    grip goes away where the browser can size the box to its content. Elsewhere the native vertical resize stays. */
-@supports (field-sizing:content){.es-root .es-textarea[data-purpose="field"]{field-sizing:content;resize:none}}
+@supports (field-sizing:content){.es-root .es-textarea[data-purpose="field"]{field-sizing:content;resize:none;max-block-size:280px;overflow-y:auto}}
 
 /* Checkbox / Switch: Tailwind + motion in controls.tsx; marks keep the functional --es-control-border. */
 

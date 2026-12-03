@@ -15,14 +15,21 @@ Read next: [Artifact validation](docs/design/espaco-library/ARTIFACT-VALIDATION.
 
 Rollback: select the previous known release URL/integrity, reinstall and rerun app gates. Do not mutate the old release.
 
-## Candidate (unreleased) — 0.3.0-rc.5 (consumer reconciliation)
+## Candidate (unreleased) — 0.3.0-rc.6 (text area cap)
+
+Not tagged, not published: a release needs the owner's OK. Over rc.5: the product `TextAreaField` (`field`) still grows
+from 96px, now up to 280px (the guided composer's cap), then scrolls inside, so a long text never pushes the notes,
+counter or actions below it away. Docs state the `stickyActions` 480px height threshold as inclusive. Consumer migration
+from rc.5: none.
+
+## Previous candidate — 0.3.0-rc.5 (consumer reconciliation)
 
 Not tagged, not published: a release needs the owner's OK. Additive over rc.4. It brings into `main`, generically, the
 props a consumer used from the local-only `0.2.0-rc.11-elastic.3` pack, so that consumer can move to the 0.3 line.
 
 **Added:** `Dialog` `stickyActions` (the actions row stays in view: only the body scrolls, the header and the actions
-sit outside the scroller, so a focused control is never under the actions; top border, `env(safe-area-inset-bottom)`; below 480px of viewport
-height, as with high zoom or a keyboard that resizes the layout, the whole surface scrolls again with the actions in flow)
+sit outside the scroller, so a focused control is never under the actions; top border, `env(safe-area-inset-bottom)`; at 480px of viewport
+height or less (inclusive), as with high zoom or a keyboard that resizes the layout, the whole surface scrolls again with the actions in flow)
 and `artworkSize: 'default' | 'compact'` (welcome artwork stage 200/128px); `LinkButton` `underline` (a standalone
 `nav` action that reads as a link at rest; combines with `dot`). The `Dialog` title balances its lines
 (`text-wrap: balance`); a CSS rule hides a pointer-focus outline on it, with no visible effect today (the title takes no
@@ -114,7 +121,7 @@ the source of truth; BEDS stays product-agnostic). Not published to the npm regi
   programmatic focus target; every control inside keeps its ring. A fix, not parity:
   the reference app's build shows the same ring.
 - Product `TextAreaField` (`field`) grows with its content from a 96px floor
-  (`field-sizing: content`, no resize grip; other browsers keep the vertical handle).
+  (`field-sizing: content`, no resize grip; other browsers keep the vertical handle). Since rc.6 it stops at 280px and scrolls inside.
 - `EmptyStateCard` action is the outline pill with a trailing arrow (was the neutral fill).
 - `Notice` dismiss returns to the reference app's 32px control with a 6px radius and the
   hover veil (rc.1 had made it round).

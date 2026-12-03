@@ -56,12 +56,21 @@ test(`${PREFIX}short viewport (high zoom or a resizing keyboard): the whole surf
   await page.waitForTimeout(600);
   const surface = dialog.locator('.es-dialog-surface');
   expect(await surface.evaluate(node => getComputedStyle(node).overflowY)).toBe('auto');
-  for (let step = 0; step < 8; step += 1) {
+  const finalAction = dialog.getByRole('button', { name: 'Confirmar revisão' });
+  let reachedFinal = false;
+  for (let step = 0; step < 60 && !reachedFinal; step += 1) {
     await page.keyboard.press('Tab');
+    // Focus must be present, inside the dialog surface, and fully visible in it.
     await expect.poll(() => page.evaluate(() => {
-      const box = document.querySelector('.es-dialog-shell[data-sticky-actions] .es-dialog-surface')?.getBoundingClientRect();
-      const rect = document.activeElement?.getBoundingClientRect();
-      return !box || !rect || (rect.top >= box.top - 0.5 && rect.bottom <= box.bottom + 0.5);
-    }), { timeout: 1500 }).toBe(true);
+      const surface = document.querySelector('.es-dialog-shell[data-sticky-actions] .es-dialog-surface');
+      const active = document.activeElement;
+      if (!surface || !active || !surface.contains(active)) return false;
+      const box = surface.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+      return rect.height > 0 && rect.top >= box.top - 0.5 && rect.bottom <= box.bottom + 0.5;
+    }), { message: `focus present and visible at Tab ${step + 1}`, timeout: 1500 }).toBe(true);
+    reachedFinal = await finalAction.evaluate(node => node === document.activeElement);
   }
+  expect(reachedFinal, 'Tab reaches the final action in the short viewport').toBe(true);
+  await expect(finalAction).toBeInViewport();
 });
