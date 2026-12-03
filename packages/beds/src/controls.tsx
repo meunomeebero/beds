@@ -326,7 +326,7 @@ const TEXT_INPUT_SETTINGS = 'h-9 py-1 px-2.5 text-sm leading-[20px] rounded-lg p
 const TEXT_INPUT_CONNECTION = 'h-10 py-1 px-4 text-[14px] leading-4 rounded-xl pointer-coarse:h-10 pointer-coarse:text-[16px] pointer-coarse:leading-6';
 /** beUI `input` anatomy (https://beui.dev/r/input): 44px pill, 14px inline padding, 16px text on every pointer. */
 const TEXT_INPUT_FIELD = 'h-11 py-0 px-3.5 text-[16px] leading-6 rounded-full';
-/** Product text area: grows with what is written from a 96px floor (`field-sizing: content` in controls.css; the page scrolls, never the field). */
+/** Product text area: grows with what is written from a 96px floor up to 280px, then scrolls inside (`field-sizing: content` in controls.css), so a long text never pushes the actions or notes below away. */
 const TEXT_AREA_FIELD = 'min-h-24 py-2.5 px-3.5 text-[16px] leading-6 rounded-[20px]';
 const TEXT_AREA_SETTINGS = 'min-h-25 py-2 px-2.5 text-sm leading-[20px] rounded-lg pointer-coarse:text-[16px] pointer-coarse:leading-6';
 /* A field with an inline action draws the pill on a wrapper so typed text never runs under the button: the ring follows the input's

@@ -260,7 +260,7 @@ export function Dialog({ open, onOpenChange, title, description, children, actio
   open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children?: ReactNode; actions?: ReactNode; variant?: 'standard' | 'welcome'; artwork?: ReactNode;
   /** `elastic` (default) = bounded 260ms spring, 4px lift and .97→1 scale with an independent fade, the reference app's modal motion; `quiet` = the plain 180ms fade. */
   motionPreset?: 'elastic' | 'quiet';
-  /** Keeps the actions row in view: only the body scrolls, the actions sit below it (top border, home-indicator safe area), so focus never hides under them. */
+  /** Keeps the actions row in view: only the body scrolls, the actions sit below it (top border, home-indicator safe area), so focus never hides under them. At a viewport height of 480px or less (inclusive) the whole surface scrolls again with the actions in flow. */
   stickyActions?: boolean;
   /** Welcome artwork stage: `compact` is 128px for portraits and small marks; `default` keeps 200px. */
   artworkSize?: 'default' | 'compact';
