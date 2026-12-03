@@ -20,7 +20,8 @@ Rollback: select the previous known release URL/integrity, reinstall and rerun a
 Not tagged, not published: a release needs the owner's OK. Over rc.7: `--es-placeholder-soft` (product text inputs,
 text areas, inline-action fields, search fields and the search dialog) is the opaque `--es-placeholder` instead of 60% of
 `--es-secondary` over transparent. Placeholder contrast on `--es-field` goes from 2.46:1 to 5.49:1 (light) and from
-2.93:1 to 5.8:1 (dark), and no longer depends on what sits behind the field. Read-only product
+2.93:1 to 5.8:1 (dark); the tone is opaque, so it no longer blends with what sits behind the field (contrast still depends on that
+surface). Read-only product
 fields drop their muted text and show the value in `--es-input-text` (a locked value reads as a value, not an example);
 disabled fields keep `opacity` and stay lighter than the active placeholder. Size, weight and copy are unchanged. Consumer
 migration from rc.7: none; a consumer that relied on the lighter placeholder tone reads `--es-placeholder` now.
