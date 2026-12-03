@@ -15,7 +15,25 @@ Read next: [Artifact validation](docs/design/espaco-library/ARTIFACT-VALIDATION.
 
 Rollback: select the previous known release URL/integrity, reinstall and rerun app gates. Do not mutate the old release.
 
-## Published candidate — 0.3.0-rc.4 (document editor, rating strip, board drag)
+## Candidate (unreleased) — 0.3.0-rc.5 (consumer reconciliation)
+
+Not tagged, not published: a release needs the owner's OK. Additive over rc.4. It brings into `main`, generically, the
+props a consumer used from the local-only `0.2.0-rc.11-elastic.3` pack, so that consumer can move to the 0.3 line.
+
+**Added:** `Dialog` `stickyActions` (the actions row stays in view while long content scrolls: sticky at the surface's
+end, flat top border, `env(safe-area-inset-bottom)`) and `artworkSize: 'default' | 'compact'` (welcome artwork stage
+200/128px); `LinkButton` `underline` (a standalone `nav` action that reads as a link at rest; combines with `dot`).
+On coarse pointers, segmented choices, nav-purpose `LinkButton` and the welcome dialog's primary button reach 44px
+(40px on fine pointers).
+
+**Already in rc.4, nothing to carry:** the elastic modal motion (default since rc.2) and the Dialog title's balanced
+lines with a keyboard-only focus ring.
+
+**Consumer migration from `0.2.0-rc.11-elastic.3`:** `motionPreset="default"` → `"quiet"`; omit `motionPreset` to get
+`elastic` (now the default); then follow rc.1–rc.4 below ([Adopting](docs/design/espaco-library/ADOPTING.md)). From rc.4:
+none.
+
+## Previous candidate — 0.3.0-rc.4 (document editor, rating strip, board drag)
 
 Tag `v0.3.0-rc.4`, GitHub prerelease asset `beds-0.3.0-rc.4.tgz` (SHA-256 and
 source commit in the release notes). Additive over rc.3: the reference app's per-section

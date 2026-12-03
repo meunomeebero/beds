@@ -37,6 +37,7 @@
 .es-root .es-link-button{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;line-height:inherit;text-align:start;cursor:pointer}
 .es-root .es-link-button:disabled{color:var(--es-secondary);cursor:not-allowed}
 .es-root .es-text-link[data-purpose=nav]{text-decoration:none}
+.es-root .es-link-button[data-purpose=nav][data-underline]{text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:3px}
 .es-root .es-text-link[data-purpose=nav]>.es-text-link-label{padding-block-end:2px;background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 100%;background-size:0% 1.5px}
 .es-root .es-text-link[data-purpose=nav]:dir(rtl)>.es-text-link-label{background-position:100% 100%}
 .es-root .es-text-link[data-purpose=nav]:disabled>.es-text-link-label{background-image:none}

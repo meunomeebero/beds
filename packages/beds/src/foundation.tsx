@@ -181,14 +181,16 @@ export function TextLink({ href, children, external = false, ariaLabel, purpose 
  * the page's one primary CTA. Same `purpose` contract and focus ring as TextLink.
  * Navigation to a URL must use TextLink.
  */
-export function LinkButton({ label, onClick, purpose = 'inline', disabled = false, dot = false }: {
+export function LinkButton({ label, onClick, purpose = 'inline', disabled = false, dot = false, underline = false }: {
   label: string; onClick: () => void; purpose?: TextLinkPurpose; disabled?: boolean;
   /** A 6px brand dot before the label: something waits for the person (e.g. "3 itens faltando"). Pair it with `purpose="quiet"`. */
   dot?: boolean;
+  /** A standalone `nav` action that must read as a link at rest (inline links are always underlined). */
+  underline?: boolean;
 }) {
-  const underline = useDrawnUnderline(disabled ? 'inline' : purpose);
-  return <button type="button" className={`es-text-link es-link-button${purpose === 'quiet' ? QUIET_FADE : ''}`} data-purpose={purpose} data-dot={dot || undefined} onClick={onClick} disabled={disabled} {...underline.handlers}>
-    {dot && <span className="es-link-dot" aria-hidden="true" />}{underline.label(label)}
+  const drawn = useDrawnUnderline(disabled ? 'inline' : purpose);
+  return <button type="button" className={`es-text-link es-link-button${purpose === 'quiet' ? QUIET_FADE : ''}`} data-purpose={purpose} data-dot={dot || undefined} data-underline={underline || undefined} onClick={onClick} disabled={disabled} {...drawn.handlers}>
+    {dot && <span className="es-link-dot" aria-hidden="true" />}{drawn.label(label)}
   </button>;
 }
 

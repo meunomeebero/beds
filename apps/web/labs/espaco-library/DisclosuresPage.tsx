@@ -69,7 +69,7 @@ export default function DisclosuresPage() {
             <Stack gap="tight">
               <Text variant="section-title">TextLink e LinkButton de navegação</Text>
               <Text>Em header, rodapé e listas de links o sublinhado surge da esquerda ao passar o mouse ou focar pelo teclado.</Text>
-              <nav aria-label="Exemplo de navegação"><Inline gap="default"><TextLink href="#como-funciona" purpose="nav">Como funciona</TextLink><TextLink href="https://example.com/blog" purpose="nav" external>Blog</TextLink><LinkButton label="Abrir ajuda" purpose="nav" onClick={() => setLinkClicks(count => count + 1)} /><LinkButton label="Indisponível" purpose="nav" disabled onClick={() => undefined} /></Inline></nav>
+              <nav aria-label="Exemplo de navegação"><Inline gap="default"><TextLink href="#como-funciona" purpose="nav">Como funciona</TextLink><TextLink href="https://example.com/blog" purpose="nav" external>Blog</TextLink><LinkButton label="Abrir ajuda" purpose="nav" onClick={() => setLinkClicks(count => count + 1)} /><LinkButton label="Ação sublinhada" purpose="nav" underline onClick={() => setLinkClicks(count => count + 1)} /><LinkButton label="Indisponível" purpose="nav" disabled onClick={() => undefined} /></Inline></nav>
               <p role="status">Ajuda aberta: {linkClicks}</p>
             </Stack>
             <Stack gap="tight"><BrandMark src="/demo-brand.svg" label="App de exemplo" /></Stack>
