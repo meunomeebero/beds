@@ -83,3 +83,33 @@ test('a new line typed at the start of a growing field keeps the first lines in 
   // The caret sits in the field's first lines: the field's top stays on screen.
   expect(after.top).toBeGreaterThanOrEqual(0);
 });
+
+/** A soft-wrapped paragraph has no '\n' after the caret: typing at its start must not follow growth (review of beds#6 @ 7e7801fe4). */
+test('typing at the start of a soft-wrapped paragraph that grows the field keeps the edited line in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 220 });
+  await page.goto('/?view=catalog&theme=light');
+  const supported = await page.evaluate(() => CSS.supports('field-sizing', 'content'));
+  test.skip(!supported, 'Browser without field-sizing does not grow the field while typing.');
+  const field = page.getByLabel('Nota do produto (exemplo)');
+  // One paragraph, no '\n', tall enough to pass the 220px viewport but still under the 280px cap.
+  const paragraph = await field.evaluate(node => {
+    const area = node as HTMLTextAreaElement;
+    let text = '';
+    while (area.getBoundingClientRect().height < 236) { text += 'palavra '; area.value = text; }
+    area.value = '';
+    return text;
+  });
+  await field.fill(paragraph);
+  expect(paragraph).not.toContain('\n');
+  await field.evaluate(node => { window.scrollBy(0, node.getBoundingClientRect().top - 10); (node as HTMLTextAreaElement).focus(); (node as HTMLTextAreaElement).setSelectionRange(0, 0); });
+  const before = await field.evaluate(node => ({ height: node.getBoundingClientRect().height, scrollY: window.scrollY }));
+  expect(before.height).toBeLessThan(280);
+  const typed = 'Começo do parágrafo com várias palavras novas ';
+  await page.keyboard.type(typed);
+  const after = await field.evaluate(node => ({ height: node.getBoundingClientRect().height, top: node.getBoundingClientRect().top, scrollY: window.scrollY, caret: (node as HTMLTextAreaElement).selectionStart }));
+  expect(after.height).toBeGreaterThan(before.height);
+  expect(after.caret).toBe(typed.length);
+  // The edited first line stays visible: the page did not jump to the counter.
+  expect(after.scrollY).toBe(before.scrollY);
+  expect(after.top).toBeGreaterThanOrEqual(0);
+});

@@ -346,9 +346,9 @@ const FIELD_LABEL_SETTINGS = 'text-sm font-medium leading-4 tracking-normal text
 /**
  * A product text area grows while the person types (96px up to 280px). Growth alone does not move the page, so typing at
  * the end of a field near the viewport edge or a sticky bar hid the new line and the notes under it. Only when the field
- * just grew and the caret is on its last line, bring the field's foot (the lowest rendered note, such as a character count,
- * else the field) in view with `block: 'nearest'`. Any other edit keeps the browser's own caret scrolling, so editing an
- * earlier line is never scrolled away. A consumer with a sticky bar reserves its height with `scroll-padding-block-end` on
+ * just grew and the caret is collapsed at the end of the value (a soft-wrapped paragraph has no '\n' to mark its last line),
+ * bring the field's foot (the lowest rendered note, such as a character count, else the field) in view with `block: 'nearest'`. Any other edit keeps the browser's own caret scrolling, so editing
+ * earlier text is never scrolled away. A consumer with a sticky bar reserves its height with `scroll-padding-block-end` on
  * the scroller.
  */
 function useFollowGrowth(ref: RefObject<HTMLTextAreaElement | null>, value: string, enabled: boolean) {
@@ -360,7 +360,8 @@ function useFollowGrowth(ref: RefObject<HTMLTextAreaElement | null>, value: stri
     const grew = lastHeight.current !== null && height > lastHeight.current + 0.5;
     lastHeight.current = height;
     if (!grew || field.ownerDocument.activeElement !== field) return;
-    if (field.value.indexOf('\n', field.selectionEnd) !== -1) return;
+    const end = field.value.length;
+    if (field.selectionStart !== end || field.selectionEnd !== end) return;
     const stack = field.parentElement;
     let foot: Element = field;
     let bottom = field.getBoundingClientRect().bottom;
