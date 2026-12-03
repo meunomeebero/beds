@@ -48,7 +48,7 @@ const BUTTON_VARIANT: Record<NonNullable<ButtonProps['variant']>, string> = {
 /** md grows to the 44px touch target; sm keeps its 32px pill and pads its hit area vertically (no horizontal overflow). */
 const BUTTON_SIZE = {
   md: 'min-h-10 px-5 py-1.5 gap-2 rounded-full text-[14px] leading-5 pointer-coarse:min-h-11',
-  sm: 'min-h-8 px-3 py-0 gap-1.5 rounded-full text-[12px] leading-4 pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1.5 pointer-coarse:before:content-[""]',
+  sm: 'min-h-8 px-3 py-0 gap-1.5 rounded-full text-[12px] leading-4 pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-[7px] pointer-coarse:before:content-[""]',
 } as const;
 
 const PRESS_IN = { duration: 0.12, ease: EASE_OUT } as const;

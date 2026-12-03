@@ -141,3 +141,5 @@
 
 /* Select owns its touch target regardless of which page or panel contains it. */
 @media(pointer:coarse){.es-root .es-select[data-variant]>.es-select-trigger{min-height:44px}}
+/* On touch each option is its own 44px target (rows sit 2px apart, so a hit area cannot grow past the row); text and padding stay. */
+@media(pointer:coarse){.es-root .es-select-option{min-height:44px}}
