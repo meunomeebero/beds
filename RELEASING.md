@@ -21,10 +21,12 @@ Not tagged, not published: a release needs the owner's OK. Additive over rc.4. I
 props a consumer used from the local-only `0.2.0-rc.11-elastic.3` pack, so that consumer can move to the 0.3 line.
 
 **Added:** `Dialog` `stickyActions` (the actions row stays in view: only the body scrolls, the header and the actions
-sit outside the scroller, so a focused control is never under the actions; top border, `env(safe-area-inset-bottom)`)
+sit outside the scroller, so a focused control is never under the actions; top border, `env(safe-area-inset-bottom)`; below 480px of viewport
+height, as with high zoom or a keyboard that resizes the layout, the whole surface scrolls again with the actions in flow)
 and `artworkSize: 'default' | 'compact'` (welcome artwork stage 200/128px); `LinkButton` `underline` (a standalone
 `nav` action that reads as a link at rest; combines with `dot`). The `Dialog` title balances its lines
-(`text-wrap: balance`) and shows the focus ring only for keyboard focus (`:focus-visible`). On coarse pointers,
+(`text-wrap: balance`); a CSS rule hides a pointer-focus outline on it, with no visible effect today (the title takes no
+focus in the current flow). On coarse pointers,
 segmented choices and nav-purpose `LinkButton` reach 44px; fine pointers keep their size. Exception: the account menu's
 compact appearance switch keeps its own 40px touch row (20px on fine pointers), part of that menu's geometry.
 

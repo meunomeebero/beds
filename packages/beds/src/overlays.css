@@ -73,6 +73,8 @@
 .es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface>:not(.es-dialog-body){flex:none}
 .es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface>.es-dialog-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 .es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface>.es-dialog-actions{border-top:1px solid var(--es-border-subtle);padding-block-end:max(16px,env(safe-area-inset-bottom))}
+/* Short viewports (high zoom, an on-screen keyboard that resizes the layout): header and actions would squeeze the body, so the whole surface scrolls again with the actions in flow. */
+@media(max-height:480px){.es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface{display:block;overflow:auto}.es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface>.es-dialog-body{overflow:visible;min-height:auto}}
 @media(max-width:767px){.es-root .es-dialog-shell{max-height:calc(100dvh - 32px)}.es-root .es-dialog-surface{max-height:calc(100dvh - 32px)}}
 .es-root .es-command-search{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 16px;border-bottom:1px solid var(--es-border-subtle);color:var(--es-secondary)}
 .es-root .es-command-search>input{width:100%;min-width:0;padding:0;border:0;background:transparent;color:var(--es-text);font:400 15px/24px var(--es-font);letter-spacing:-.1px}

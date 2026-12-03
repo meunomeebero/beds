@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const PREFIX = 'WebKit: ';
+
 test.use({ browserName: 'webkit' });
 
 /** Dialog `stickyActions`: only the body scrolls, so a focused control is never covered by the actions row. */
@@ -34,11 +36,34 @@ for (const [width, height] of [[320, 568], [390, 844]] as const) {
       if (state.inBody) { seen.push(state.label); await expect.poll(async () => (await focusedFitsBody(page)).fits, { message: `${state.label} visible on Tab`, timeout: 1500 }).toBe(true); }
     }
     expect(seen).toEqual(expect.arrayContaining(['Nota do item 9', 'Nota do item 21', 'Nota do item 40']));
+    const back: string[] = [];
     for (let step = 0; step < 8; step += 1) {
       await page.keyboard.press('Shift+Tab');
       const state = await focusedFitsBody(page);
+      if (state.inBody) back.push(state.label);
       if (state.inBody) await expect.poll(async () => (await focusedFitsBody(page)).fits, { message: `${state.label} visible on Shift+Tab`, timeout: 1500 }).toBe(true);
     }
+    expect(back).toEqual(expect.arrayContaining(['Nota do item 9', 'Nota do item 21', 'Nota do item 40']));
     await expect(dialog.getByRole('button', { name: 'Confirmar revisão' })).toBeInViewport();
   });
 }
+
+test(`${PREFIX}short viewport (high zoom or a resizing keyboard): the whole surface scrolls, actions in flow, focus stays visible`, async ({ page }) => {
+  test.info().annotations.push({ type: 'limitation', description: 'Viewport-height proxy only; native zoom, a real on-screen keyboard and screen readers remain unvalidated.' });
+  await page.setViewportSize({ width: 390, height: 420 });
+  await page.goto('/?view=catalog&theme=light');
+  await page.getByRole('button', { name: 'Abrir ações fixas', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Revisão longa' });
+  await expect(dialog).toBeVisible();
+  await page.waitForTimeout(600);
+  const surface = dialog.locator('.es-dialog-surface');
+  expect(await surface.evaluate(node => getComputedStyle(node).overflowY)).toBe('auto');
+  for (let step = 0; step < 8; step += 1) {
+    await page.keyboard.press('Tab');
+    await expect.poll(() => page.evaluate(() => {
+      const box = document.querySelector('.es-dialog-shell[data-sticky-actions] .es-dialog-surface')?.getBoundingClientRect();
+      const rect = document.activeElement?.getBoundingClientRect();
+      return !box || !rect || (rect.top >= box.top - 0.5 && rect.bottom <= box.bottom + 0.5);
+    }), { timeout: 1500 }).toBe(true);
+  }
+});
