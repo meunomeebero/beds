@@ -48,3 +48,38 @@ test('typing in a product text area at the viewport edge keeps the line being ty
   expect(state.fieldBottom).toBeLessThanOrEqual(state.viewport + 0.5);
   expect(state.countBottom).toBeLessThanOrEqual(state.viewport + 0.5);
 });
+
+/** Editing above the last line never scrolls the line being edited away (review of beds#6). */
+test('editing the first line of a full field in a short viewport keeps that line in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 220 });
+  await page.goto('/?view=catalog&theme=light');
+  const supported = await page.evaluate(() => CSS.supports('field-sizing', 'content'));
+  test.skip(!supported, 'Browser without field-sizing does not grow the field while typing.');
+  const field = page.getByLabel('Nota do produto (exemplo)');
+  await field.fill(Array.from({ length: 40 }, (_, index) => `Linha ${index + 1}`).join('\n'));
+  // Field (280px, capped) starts 10px below the top of a 220px viewport (a short visible area, as with a keyboard open): only its top part is visible.
+  await field.evaluate(node => { window.scrollBy(0, node.getBoundingClientRect().top - 10); });
+  await field.evaluate(node => { (node as HTMLTextAreaElement).focus(); (node as HTMLTextAreaElement).setSelectionRange(0, 0); node.scrollTop = 0; });
+  const before = await page.evaluate(() => window.scrollY);
+  await page.keyboard.type('Início: ');
+  const after = await field.evaluate(node => ({ scrollY: window.scrollY, top: node.getBoundingClientRect().top, caret: (node as HTMLTextAreaElement).selectionStart }));
+  expect(after.caret).toBe(8);
+  expect(after.scrollY).toBe(before);
+  expect(after.top).toBeGreaterThanOrEqual(0);
+});
+
+test('a new line typed at the start of a growing field keeps the first lines in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 220 });
+  await page.goto('/?view=catalog&theme=light');
+  const supported = await page.evaluate(() => CSS.supports('field-sizing', 'content'));
+  test.skip(!supported, 'Browser without field-sizing does not grow the field while typing.');
+  const field = page.getByLabel('Nota do produto (exemplo)');
+  await field.fill('Linha 1\nLinha 2\nLinha 3');
+  await field.evaluate(node => { window.scrollBy(0, node.getBoundingClientRect().top - 10); (node as HTMLTextAreaElement).focus(); (node as HTMLTextAreaElement).setSelectionRange(0, 0); });
+  const before = await field.evaluate(node => node.getBoundingClientRect().height);
+  for (let line = 0; line < 4; line += 1) await page.keyboard.press('Enter');
+  const after = await field.evaluate(node => ({ height: node.getBoundingClientRect().height, top: node.getBoundingClientRect().top }));
+  expect(after.height).toBeGreaterThan(before);
+  // The caret sits in the field's first lines: the field's top stays on screen.
+  expect(after.top).toBeGreaterThanOrEqual(0);
+});

@@ -343,24 +343,37 @@ const FIELD_STACK_SETTINGS = 'grid gap-2 min-w-0';
 const FIELD_LABEL_PRODUCT = 'px-1 text-[14px] leading-5 font-medium tracking-normal text-[color:var(--es-heading)]';
 const FIELD_LABEL_SETTINGS = 'text-sm font-medium leading-4 tracking-normal text-foreground';
 
-/** Shake the field once when a new error appears — beUI `input` values (6px, 450ms) with a reduce-motion guard. */
 /**
- * While the person types in a product text area, keep the field's foot (the notes under it, such as a character count) in
- * view as the field grows: without it, a growing field near a sticky bar or the viewport edge hides the
- * line being typed. `block: 'nearest'` is a no-op when already visible; a consumer with a sticky bar reserves its height with
- * `scroll-padding-block-end` on the scroller.
+ * A product text area grows while the person types (96px up to 280px). Growth alone does not move the page, so typing at
+ * the end of a field near the viewport edge or a sticky bar hid the new line and the notes under it. Only when the field
+ * just grew and the caret is on its last line, bring the field's foot (the lowest rendered note, such as a character count,
+ * else the field) in view with `block: 'nearest'`. Any other edit keeps the browser's own caret scrolling, so editing an
+ * earlier line is never scrolled away. A consumer with a sticky bar reserves its height with `scroll-padding-block-end` on
+ * the scroller.
  */
 function useFollowGrowth(ref: RefObject<HTMLTextAreaElement | null>, value: string, enabled: boolean) {
+  const lastHeight = useRef<number | null>(null);
   useLayoutEffect(() => {
     const field = ref.current;
-    if (!enabled || !field || field.ownerDocument.activeElement !== field) return;
-    // The foot is the stack's last child that renders a box (the notes; the warning/error wrapper is display:contents
-    // while empty): bringing it in view shows everything above it that fits, the field's bottom included.
-    const foot = [...(field.parentElement?.children ?? [])].reverse().find(child => child.getClientRects().length > 0) ?? field;
+    if (!enabled || !field) return;
+    const height = field.getBoundingClientRect().height;
+    const grew = lastHeight.current !== null && height > lastHeight.current + 0.5;
+    lastHeight.current = height;
+    if (!grew || field.ownerDocument.activeElement !== field) return;
+    if (field.value.indexOf('\n', field.selectionEnd) !== -1) return;
+    const stack = field.parentElement;
+    let foot: Element = field;
+    let bottom = field.getBoundingClientRect().bottom;
+    for (const node of stack ? [...stack.querySelectorAll('*')] : []) {
+      if (node === field || field.contains(node) || node.getClientRects().length === 0) continue;
+      const nodeBottom = node.getBoundingClientRect().bottom;
+      if (nodeBottom > bottom + 0.5) { foot = node; bottom = nodeBottom; }
+    }
     foot.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [ref, value, enabled]);
 }
 
+/** Shake the field once when a new error appears — beUI `input` values (6px, 450ms) with a reduce-motion guard. */
 function useErrorShake<T extends HTMLElement>(error?: string) {
   const ref = useRef<T>(null);
   const reduce = useReducedMotionPreference();

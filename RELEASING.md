@@ -17,13 +17,14 @@ Rollback: select the previous known release URL/integrity, reinstall and rerun a
 
 ## Candidate (unreleased) — 0.3.0-rc.7 (text area follows typing)
 
-Not tagged, not published: a release needs the owner's OK. Over rc.6: while a product `TextAreaField` is focused, each
-change keeps the field's foot (its last rendered note, such as a character count, else the field) in view with
-`scrollIntoView({ block: 'nearest' })`, so a field that grows near the viewport edge or a sticky bar never hides the line
-being typed. A consumer with a sticky bar reserves its height with `scroll-padding-block-end` on the scroller. Browsers
-without `field-sizing` do not grow the field while typing; their native resize handle can still pass 280px, since the cap
-lives inside `@supports (field-sizing: content)`. Consumer migration from rc.6: none, plus the `scroll-padding` above where
-a sticky bar sits under a text area.
+Not tagged, not published: a release needs the owner's OK. Over rc.6: when a focused product `TextAreaField` (`field`)
+grows and the caret is on its last line (typing at the end), the field brings its foot (the lowest rendered note, such as a
+character count, else the field) into view with `scrollIntoView({ block: 'nearest' })`, so the new line and the count are
+not left below the viewport edge or a sticky bar. Edits that do not grow the field, or that happen above the last line, keep
+the browser's own caret scrolling. A consumer with a sticky bar reserves its height with `scroll-padding-block-end` on the
+scroller. Browsers without `field-sizing` do not grow the field while typing; their native resize handle can still pass
+280px, since the cap lives inside `@supports (field-sizing: content)`. Consumer migration from rc.6: none, plus the
+`scroll-padding` above where a sticky bar sits under a text area.
 
 ## Previous candidate — 0.3.0-rc.6 (text area cap)
 
