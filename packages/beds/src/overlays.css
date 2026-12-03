@@ -65,12 +65,14 @@
 .es-root .es-dialog-artwork{display:flex;align-items:center;justify-content:center;height:200px;overflow:hidden}
 .es-root .es-dialog-shell[data-artwork-size="compact"] .es-dialog-artwork{height:128px;padding-block-start:16px}
 .es-root .es-dialog-shell[data-variant="welcome"]>.es-dialog-surface>.es-dialog-header{padding:24px 24px 0;border-bottom:0}
-.es-root .es-dialog-shell[data-variant="welcome"] [data-purpose="welcome"]{min-height:40px;padding-top:6px;padding-bottom:6px}
-@media(pointer:coarse){.es-root .es-dialog-shell[data-variant="welcome"] [data-purpose="welcome"]{min-height:44px}}
 .es-root .es-dialog-shell[data-variant="welcome"]>.es-dialog-surface>.es-dialog-header h2{font-size:18px;line-height:24px;letter-spacing:-.15px}
 .es-root .es-dialog-shell[data-variant="welcome"]>.es-dialog-surface>.es-dialog-body{padding:16px 24px}
 .es-root .es-dialog-shell[data-variant="welcome"]>.es-dialog-surface>.es-dialog-actions{padding:16px 24px 24px;border-top:0}
-.es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface>.es-dialog-actions{position:sticky;inset-block-end:0;z-index:1;background:var(--es-surface);border-top:1px solid var(--es-border-subtle);padding-block-end:max(16px,env(safe-area-inset-bottom))}
+/* stickyActions: only the body scrolls; header and actions sit outside the scroller, so a focused control is never under the actions. */
+.es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface{display:flex;flex-direction:column;overflow:hidden}
+.es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface>:not(.es-dialog-body){flex:none}
+.es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface>.es-dialog-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.es-root .es-dialog-shell[data-sticky-actions]>.es-dialog-surface>.es-dialog-actions{border-top:1px solid var(--es-border-subtle);padding-block-end:max(16px,env(safe-area-inset-bottom))}
 @media(max-width:767px){.es-root .es-dialog-shell{max-height:calc(100dvh - 32px)}.es-root .es-dialog-surface{max-height:calc(100dvh - 32px)}}
 .es-root .es-command-search{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 16px;border-bottom:1px solid var(--es-border-subtle);color:var(--es-secondary)}
 .es-root .es-command-search>input{width:100%;min-width:0;padding:0;border:0;background:transparent;color:var(--es-text);font:400 15px/24px var(--es-font);letter-spacing:-.1px}

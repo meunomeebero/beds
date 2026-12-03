@@ -299,9 +299,9 @@ and license records in [Provenance](PROVENANCE.md).
 - Keep selection legible without motion. Reduced motion changes the transition,
   not the final checked/selected state.
 - Provide generous non-overlapping hit areas. The md button, fields, tab options,
-  nav rows, segmented choices, nav-purpose LinkButton and the welcome dialog's
-  primary button grow to 44px on coarse pointers (inline links keep the text's
-  line height); the sm button and the chip × keep
+  nav rows, segmented choices and nav-purpose LinkButton grow to 44px on coarse
+  pointers (inline links keep the text's line height; the account menu's compact
+  appearance switch keeps its 40px touch row); the sm button and the chip × keep
   their visual size and pad their hit area instead. RadioGroup and ThemeToggle
   targets are at least 32px on desktop and 44px for coarse pointers; this is not a
   claim that all legacy components have completed their target audit.
