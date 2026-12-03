@@ -39,3 +39,14 @@ test('modal motion is a bounded optional preset, not an arbitrary transition API
     assert.equal(props.some(prop => ['transition', 'initial', 'animate', 'duration', 'bounce'].includes(prop.name)), false, name);
   }
 });
+
+test('rc.5: Dialog stickyActions/artworkSize and LinkButton underline are bounded optional props', () => {
+  const dialog = component('Dialog').props;
+  const sticky = dialog.find(prop => prop.name === 'stickyActions');
+  assert.equal(sticky?.required, false);
+  const size = dialog.find(prop => prop.name === 'artworkSize');
+  assert.equal(size?.required, false);
+  assert.deepEqual(size?.values, ['default', 'compact']);
+  const underline = component('LinkButton').props.find(prop => prop.name === 'underline');
+  assert.equal(underline?.required, false);
+});

@@ -256,10 +256,14 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
   return <TooltipPrimitive content={label} side="bottom">{children}</TooltipPrimitive>;
 }
 
-export function Dialog({ open, onOpenChange, title, description, children, actions, variant = 'standard', artwork, motionPreset = 'elastic' }: {
+export function Dialog({ open, onOpenChange, title, description, children, actions, variant = 'standard', artwork, motionPreset = 'elastic', stickyActions = false, artworkSize = 'default' }: {
   open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children?: ReactNode; actions?: ReactNode; variant?: 'standard' | 'welcome'; artwork?: ReactNode;
   /** `elastic` (default) = bounded 260ms spring, 4px lift and .97→1 scale with an independent fade, the reference app's modal motion; `quiet` = the plain 180ms fade. */
   motionPreset?: 'elastic' | 'quiet';
+  /** Keeps the actions row in view: only the body scrolls, the actions sit below it (top border, home-indicator safe area), so focus never hides under them. */
+  stickyActions?: boolean;
+  /** Welcome artwork stage: `compact` is 128px for portraits and small marks; `default` keeps 200px. */
+  artworkSize?: 'default' | 'compact';
 }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -299,7 +303,7 @@ export function Dialog({ open, onOpenChange, title, description, children, actio
       element.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
     }
   }, [open, present, children, actions]);
-  return <dialog ref={dialog} className="es-dialog es-dialog-shell" data-variant={variant} data-phase={open ? (entering ? 'entering' : 'open') : 'exiting'} data-motion={reduce ? 'reduced' : 'full'} tabIndex={-1} aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-description` : undefined}
+  return <dialog ref={dialog} className="es-dialog es-dialog-shell" data-variant={variant} data-sticky-actions={stickyActions || undefined} data-artwork-size={artworkSize === 'compact' ? 'compact' : undefined} data-phase={open ? (entering ? 'entering' : 'open') : 'exiting'} data-motion={reduce ? 'reduced' : 'full'} tabIndex={-1} aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-description` : undefined}
     onKeyDown={event => {
       if (event.key === 'Tab' && entering) {
         event.preventDefault(); dialog.current?.focus({ preventScroll: true }); return;

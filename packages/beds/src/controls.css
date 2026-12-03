@@ -40,6 +40,9 @@
    gains horizontal overflow. */
 @media(pointer:coarse){
   .es-root .es-radio-option{min-height:44px}
+  /* Standalone controls only: nav-purpose LinkButton and segmented choices; inline links keep the text's line height. */
+  .es-root .es-segmented-choice>span{min-height:44px}
+  .es-root .es-link-button[data-purpose=nav]{min-height:44px;align-items:center}
 }
 .es-root .es-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
