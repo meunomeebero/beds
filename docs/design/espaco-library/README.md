@@ -11,6 +11,10 @@ Canonical library: `beds`. React 19; two fixed themes; one brand color. Independ
 | Compose an application | [Consumer contract](CONSUMER-CONTRACT.md) → relevant [Components](COMPONENTS.md) / [States](STATES.md) entries |
 | Build or change a primitive | [Foundations](FOUNDATIONS.md) → relevant component/state contract → [Governance](GOVERNANCE.md) |
 | Build or review an OTP input | [InputOTP](INPUT-OTP.md): controlled 4/6/8 digit entry, caller-owned status, motion and evidence |
+| Build a generic numeric range | [RangeSlider](RANGE-SLIDER.md): native single-value range, controlled/uncontrolled contract, keyboard/RTL and no product pricing policy |
+| Point at a nearby CTA with a handwritten note | [HandDrawnArrow](HAND-DRAWN-ARROW.md): decorative pen stroke, fixed shapes/directions/contexts/tones, draw-in and brand ink |
+| Capture a calendar date | [DateField](DATE-FIELD.md): controlled native ISO date, bounds and caller-owned validation; no custom calendar or business-date policy |
+| Need a stable panel anchor or programmatic focus target | [Components](COMPONENTS.md#layout--11): `Surface id/focusTarget`; host owns deep-link scroll and highlighting |
 | Need a pattern BEDS lacks | [External component sourcing](EXTERNAL-COMPONENT-SOURCING.md): search beUI before building from scratch;MIT adapt-never-install contract,provenance and attribution |
 | Track F2 beUI migration | [F2 migration tracking](F2-MIGRATION-TRACKING.md): implementation status, helper dependencies, extraction boundary and restart point |
 | Track F3 numeric/data decisions | [F3 decisions](F3-MIGRATION-DECISIONS.md): typed numeric motion adoption and explicit no-fit provenance |
@@ -34,6 +38,8 @@ Canonical library: `beds`. React 19; two fixed themes; one brand color. Independ
 | Compose onboarding | [Onboarding](ONBOARDING.md): focused form,live decorative preview,controlled validation and feedback |
 | Select a resume/document | [Document upload](DOCUMENT-UPLOAD.md): illustrated drop field,local selection,recovery and full filenames |
 | Show dated entries | [Date item](DATE-ITEM.md): mini calendar,title,status and native/static rows |
+| Compose a controlled agent conversation | [Chat workspace](CHAT-WORKSPACE.md): transcript,composer,streaming and recovery presentation;no transport or policy |
+| Render server HTML in an isolated overlay | [Sandboxed HTML preview](SANDBOXED-HTML-PREVIEW.md): fixed iframe sandbox, caller-owned trust/error/action flow |
 | Confirm an already-paid purchase | [Payment confirmation](PAYMENT-CONFIRMATION.md): animated paper receipt,separate invoice states and host-owned actions |
 | Show account credits | [Account credits](ACCOUNT-CREDITS.md): compact menu footer,truthful balance/limit,retry and host-owned action |
 | Show forum topics | [Forum topics](FORUM-TOPICS.md): avatar rows,unread/current state,full-text recovery and native destinations |
@@ -44,7 +50,7 @@ Canonical library: `beds`. React 19; two fixed themes; one brand color. Independ
 | Inspect current MCP/Profile review | [2026-09-15 audit](REVIEW-MCP-PROFILE-2026-09-15.md): named preview only; findings remain open |
 | Maintain documentation | Governance → [Documentation audit](DOCUMENTATION-AUDIT.md); no UI or full skill-suite pass unless rendering changes |
 | Build or hand off a package | [Artifact validation](ARTIFACT-VALIDATION.md) → [Validation](VALIDATION.md) |
-| Inspect an example | [Lucy](LUCY-COMPOSITION.md), [MCP](MCP-COMPOSITION.md), or [Data patterns](DATA-PATTERNS.md); not a production-flow specification |
+| Inspect an example | [Lucy](LUCY-COMPOSITION.md), [Lucy conversation](LUCY-CHAT.md), [MCP](MCP-COMPOSITION.md), or [Data patterns](DATA-PATTERNS.md); not a production-flow specification |
 | Trace a design decision | [Provenance](PROVENANCE.md) → [Original measurements](REFERENCE-MEASUREMENTS.md), only when needed |
 
 ## Ownership

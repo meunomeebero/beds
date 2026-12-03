@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, DesignSystemProvider, Dialog, Text } from 'beds';
+import { Button, DesignSystemProvider, Dialog, Text, brands } from 'beds';
 import 'beds/styles.css';
 
 export default function DialogHarness() {
@@ -42,7 +42,7 @@ export default function DialogHarness() {
     setStatus('reopened');
   }
 
-  return <DesignSystemProvider theme="light">
+  return <DesignSystemProvider theme="light" brandColor={brands.reference}>
     <main>
       {!triggerRemoved && <Button label="Open harness dialog" onClick={() => { setOpen(true); setStatus('open'); }} />}
       <Button label="Remove trigger" onClick={() => setTriggerRemoved(true)} />

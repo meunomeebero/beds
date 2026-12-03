@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { Button } from './controls';
 import { Icon } from './foundation';
 import { MeterSegments } from './meter-segments';
+import { TextReveal } from './text-reveal';
 import './results.css';
 
 export type ResultLayoutProps = {
@@ -22,8 +23,8 @@ export function ResultLayout({ context, title, description, mark, summary, nextS
   return <article className="es-result" aria-labelledby={`${id}-title`}>
     <header className="es-result-heading">
       <div className="es-result-identity">{mark}<span>{context}</span></div>
-      <h1 id={`${id}-title`}>{title}</h1>
-      <p>{description}</p>
+      <h1 id={`${id}-title`}><TextReveal text={title} /></h1>
+      <p><TextReveal text={description} /></p>
       {actions && <div className="es-result-actions">{actions}</div>}
     </header>
     <div className="es-result-overview" data-has-evidence={Boolean(evidence) || undefined}><div className="es-result-summary">{summary}</div><div className="es-result-next">{nextStep}</div>{evidence && <div className="es-result-evidence">{evidence}</div>}</div>

@@ -1,5 +1,19 @@
 # Results — analysis, optimization and next action
 
+## Result text reveal (2026-09-21)
+
+`TextReveal({ text: string })` presents short result titles and summaries, inspired by
+[beUI Text Animation / Text Reveal](https://beui.dev/components/motion/text-animation).
+Motion implementation: 280 ms ease-out word entrance, 25 ms stagger capped at
+300 ms, no blur or scrambled data. Runs once per mount, not on ordinary re-renders.
+Full text is immediately accessible; decorative words are hidden from assistive
+technology. Reduced motion and print disable the animation entirely.
+No public styling, timing, or theme overrides. Do not use for entire reports or scores.
+
+Motion review: static headings → short opacity/translate entrance; unbounded stagger
+→ 580 ms maximum; reduced motion → immediate text. Scoped verdict: pass by code
+review and render checks; consumer visual acceptance remains pending.
+
 Scope: September16 local BEDS redesign candidate. Preview routes:
 `?view=analysis-result&theme=light|dark` and
 `?view=optimization-result&theme=light|dark`. Synthetic data and explicit local

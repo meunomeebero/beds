@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppShell, DesignSystemProvider, Dock, DockItem, DockSeparator, NavItem, SegmentedControl, SidebarHeader, SidebarSection, Stack, Text } from 'beds';
+import { AppShell, DesignSystemProvider, Dock, DockItem, DockSeparator, NavItem, SegmentedControl, SidebarHeader, SidebarSection, Stack, Text, brands } from 'beds';
 
 function HydrationCompletionMarker() {
   React.useEffect(() => {
@@ -18,7 +18,7 @@ export function HydrationProbe() {
   const secondSidebar = React.createElement(SidebarSection, { label: 'Outro espaço', children: React.createElement(NavItem, { label: 'Atividade', icon: 'Activity', href: '#atividade' }) });
   return React.createElement(
     DesignSystemProvider,
-    { theme: 'light', children: React.createElement(React.Fragment, null,
+    { theme: 'light', brandColor: brands.reference, children: React.createElement(React.Fragment, null,
       React.createElement(AppShell, {
         navigationLabel: 'Navegação',
         collapsed: false,

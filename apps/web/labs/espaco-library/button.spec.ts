@@ -10,7 +10,7 @@ const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 const probeSource = `
   import React, { useState } from 'react';
   import { createRoot, hydrateRoot } from 'react-dom/client';
-  import { Button, DesignSystemProvider, IconButton, IconToggleButton } from 'beds';
+  import { Button, DesignSystemProvider, IconButton, IconToggleButton, brands } from 'beds';
 
   export function Probe() {
     const [expanded, setExpanded] = useState(false);
@@ -19,7 +19,7 @@ const probeSource = `
     const [rejectedCalls, setRejectedCalls] = useState(0);
     const [submitCount, setSubmitCount] = useState(0);
     const [resetCount, setResetCount] = useState(0);
-    return <DesignSystemProvider theme="light">
+    return <DesignSystemProvider theme="light" brandColor={brands.reference}>
       <main>
         <form onSubmit={event => { event.preventDefault(); setSubmitCount(value => value + 1); }} onReset={() => setResetCount(value => value + 1)}>
           <Button label="Submit example" type="submit" onClick={() => undefined} />

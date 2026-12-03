@@ -5,6 +5,7 @@ import { MeterSegments, meterFraction as fraction } from './meter-segments';
 import { EASE_OUT } from './lib/ease';
 import { useReducedMotionPreference } from './lib/hooks/use-reduced-motion';
 import { cn } from './lib/utils';
+import { LoadingBars } from './loading-bars';
 type Tone = 'neutral' | 'success' | 'warning' | 'error' | 'info';
 
 // Adapted from beUI animated-badge (MIT): https://beui.dev/r/animated-badge/raw
@@ -74,7 +75,7 @@ export function Badge({ label, tone = 'neutral', purpose = 'tag' }: { label: str
 export function StatusDot({ label, status }: { label: string; status: 'success' | 'warning' | 'error' | 'neutral' }) {
   return <span className="es-status-dot" data-status={status} role="img" aria-label={label} />;
 }
-export function Notice({ title, description, tone = 'info', onDismiss, dismissLabel = 'Dismiss notification' }: { title: string; description?: string; tone?: Exclude<Tone,'neutral'>; onDismiss?: () => void; dismissLabel?: string }) {
+export function Notice({ title, description, tone = 'info', onDismiss, dismissLabel = 'Dispensar notificação' }: { title: string; description?: string; tone?: Exclude<Tone,'neutral'>; onDismiss?: () => void; dismissLabel?: string }) {
   const id = useId();
   const glyph = tone === 'success' ? 'CheckCircle2' : tone === 'info' ? 'Info' : 'AlertCircle';
   return <div className="es-notice" data-tone={tone} role={tone === 'error' ? 'alert' : 'status'} aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-description` : undefined}>
@@ -91,28 +92,10 @@ export function Skeleton({ purpose = 'line' }: { purpose?: 'line' | 'avatar' | '
   return <span className="es-skeleton" data-purpose={purpose} aria-hidden="true" />;
 }
 
-function LoadingSpinner({ size }: { size: number }) {
-  const reduce = useReducedMotionPreference();
-  const stroke = Math.max(2, size * 0.09);
-  const radius = (size - stroke) / 2;
-  return <motion.svg
-    width={size}
-    height={size}
-    viewBox={`0 0 ${size} ${size}`}
-    aria-hidden="true"
-    focusable="false"
-    animate={reduce ? { rotate: 0 } : { rotate: 360 }}
-    transition={reduce ? { duration: 0 } : { duration: 1, ease: 'linear', repeat: Infinity }}
-  >
-    <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth={stroke} />
-    <path d={`M ${size / 2} ${size / 2 - radius} A ${radius} ${radius} 0 0 1 ${size / 2 + radius} ${size / 2}`} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" />
-  </motion.svg>;
-}
-
 export function LoadingIndicator({ label }: { label: string }) {
   const labelId = useId();
   return <span className={cn('es-loading inline-flex items-center justify-center max-w-full gap-2 text-sm leading-5 text-muted-foreground')} role="status" aria-labelledby={labelId}>
-    <LoadingSpinner size={16} />
+    <LoadingBars />
     <span id={labelId} className="min-w-0 break-words">{label}</span>
   </span>;
 }

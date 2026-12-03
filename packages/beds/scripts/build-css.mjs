@@ -5,7 +5,10 @@ import { createRequire } from 'node:module';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const tailwindCli = createRequire(import.meta.url).resolve('@tailwindcss/cli/package.json').replace(/package\.json$/, 'dist/index.mjs');
 // tokens, then component stylesheets, then Tailwind utilities compiled from src/tailwind.css against src/**/*.tsx.
-const order = ['tokens.css','foundation.css','controls.css','form-fields.css','decisions.css','overlays.css','layout.css','patterns.css','disclosure.css','data.css','feedback.css','chat.css','technical.css','feature-card.css','empty-state-card.css','pricing.css','records.css','input-otp.css','paged-carousel.css','toast.css','application-card.css','application-board.css','onboarding.css','account-credits.css','forum-topic.css','date-item.css','payment-confirmation.css','blog-post.css','landing-footer.css','benefits.css','landing.css','processing.css','results.css','checkout.css'];
+// Single source of truth for stylesheet order, shared with build-artifact.test.mjs. Append new component CSS there.
+const order = JSON.parse(await readFile(new URL('./css-order.json', import.meta.url), 'utf8'));
+const unlisted = (await readdir(root + 'src')).filter(name => name.endsWith('.css') && !['reset.css','tailwind.css'].includes(name) && !order.includes(name));
+if (unlisted.length) throw new Error(`Component stylesheet missing from scripts/css-order.json: ${unlisted.join(', ')}`);
 await mkdir(root + 'dist', { recursive:true });
 const tailwind = execFileSync(process.execPath, [tailwindCli, '--input', root + 'src/tailwind.css', '--cwd', root + 'src', '--minify'], { encoding:'utf8', stdio:['ignore','pipe','inherit'] });
 // Utilities ship unlayered and last: BEDS component CSS and consumer legacy CSS are unlayered, and an

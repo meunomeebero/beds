@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Button, DesignSystemProvider, FileUploadField, RadioGroup, Stack, Text, ThemeToggle } from '../../src';
+import { Button, DesignSystemProvider, FileUploadField, RadioGroup, Stack, Text, ThemeToggle, brands } from '../../src';
 import '../../dist/styles.css';
 import './styles.css';
 
@@ -29,7 +29,7 @@ function FormFieldsLab() {
     setFileError('');
   };
 
-  return <DesignSystemProvider theme={theme} onThemeChange={setTheme}>
+  return <DesignSystemProvider theme={theme} onThemeChange={setTheme} brandColor={brands.reference}>
     <main>
       <header>
         <Text variant="page-title">Campos de formulário</Text>

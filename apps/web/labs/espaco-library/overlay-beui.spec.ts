@@ -13,7 +13,7 @@ const overlayProbeSource = `
 import React, { useEffect, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import 'beds/styles.css';
-import { DesignSystemProvider, DropdownMenu, Select, Tooltip } from 'beds';
+import { DesignSystemProvider, DropdownMenu, Select, Tooltip, brands } from 'beds';
 
 const selectOptions = [{ id: 'auto', label: 'Auto' }, { id: 'review', label: 'Review' }];
 const menuItems = [
@@ -35,7 +35,7 @@ export function OverlayProbe() {
   useEffect(() => {
     (window as Window & { __ber39OverlayHydrated?: boolean }).__ber39OverlayHydrated = true;
   }, []);
-  return <DesignSystemProvider theme="light">
+  return <DesignSystemProvider theme="light" brandColor={brands.reference}>
     <main>
       <h1>Overlay probe</h1>
       <p data-testid="rejected-request">{rejectedRequest}</p>

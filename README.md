@@ -102,6 +102,11 @@ Wrap only explicitly migrated screens; never enclose legacy UI to simulate migra
 | [Foundations](docs/design/espaco-library/FOUNDATIONS.md) | Approved visual values |
 | [Components](docs/design/espaco-library/COMPONENTS.md) | Public component anatomy |
 | [InputOTP](docs/design/espaco-library/INPUT-OTP.md) | Controlled 4/6/8 digit entry, caller-owned status, motion and evidence |
+| [Sandboxed HTML preview](docs/design/espaco-library/SANDBOXED-HTML-PREVIEW.md) | Read-only server HTML inside a fixed iframe sandbox; caller owns trust, errors and actions |
+| [Chat workspace](docs/design/espaco-library/CHAT-WORKSPACE.md) | Controlled transcript, composer, streaming and recoverable error presentation |
+| [RangeSlider](docs/design/espaco-library/RANGE-SLIDER.md) | Generic native range, controlled/uncontrolled value, keyboard/RTL and no price policy |
+| [HandDrawnArrow](docs/design/espaco-library/HAND-DRAWN-ARROW.md) | Decorative pen-drawn arrow with an optional handwritten note; fixed shapes, directions, contexts and tones |
+| [DateField](docs/design/espaco-library/DATE-FIELD.md) | Controlled native ISO calendar date, bounds and caller-owned validation; no custom picker or date policy |
 | [Document upload](docs/design/espaco-library/DOCUMENT-UPLOAD.md) | Illustrated drop field, controlled selection and recovery |
 | [Date item](docs/design/espaco-library/DATE-ITEM.md) | Mini calendar, dated rows and optional native destinations |
 | [Blog posts](docs/design/espaco-library/BLOG-POST.md) | Compact editorial cards, native article links and thumbnail recovery |
@@ -141,6 +146,7 @@ Wrap only explicitly migrated screens; never enclose legacy UI to simulate migra
 | [Documentation audit](docs/design/espaco-library/DOCUMENTATION-AUDIT.md) | Conflict review and limitations |
 | [Data patterns](docs/design/espaco-library/DATA-PATTERNS.md) | Reusable data surfaces |
 | [Lucy composition](docs/design/espaco-library/LUCY-COMPOSITION.md) | Guided chat;LinkedIn,experience and résumé choices;local-only preview |
+| [Lucy conversation](docs/design/espaco-library/LUCY-CHAT.md) | `ChatConversation` without sidebar: scroller, prompt input, streaming, activity and todo list |
 | [MCP composition](docs/design/espaco-library/MCP-COMPOSITION.md) | Synthetic integration example |
 | [Provenance](docs/design/espaco-library/PROVENANCE.md) | Source vs adaptation |
 | [Reference measurements](docs/design/espaco-library/REFERENCE-MEASUREMENTS.md) | Historical evidence, not current overrides |

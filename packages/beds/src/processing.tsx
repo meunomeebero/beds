@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Button } from './controls';
 import { Icon } from './foundation';
 import { MeterSegments } from './meter-segments';
 import { SPRING_SWAP } from './lib/ease';
 import './processing.css';
+import { useReducedMotionPreference } from './lib/hooks/use-reduced-motion';
 
 export type ProcessingStep = {
   id: string;
@@ -54,7 +55,7 @@ function percentage(value: number, ceiling = 100) {
 }
 
 function ProcessingStepIcon({ state, index }: { state: ProcessingStep['state']; index: number }) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionPreference();
   const complete = state === 'complete';
   return <span className="es-processing-step-icon" aria-hidden="true">
     <AnimatePresence initial={false} mode="popLayout">

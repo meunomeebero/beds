@@ -50,12 +50,12 @@ async function openFoundationProbe(page: Page) {
     import React, { useState } from 'react';
     import { createRoot } from 'react-dom/client';
     import 'beds/styles.css';
-    import { Avatar, BrandMark, DesignSystemProvider, Icon, Text, TextLink, ThemeToggle } from 'beds';
+    import { Avatar, BrandMark, DesignSystemProvider, Icon, Text, TextLink, ThemeToggle, brands } from 'beds';
     const variants = ['page-title', 'section-title', 'chat-title', 'body', 'body-small', 'label', 'caption', 'overline', 'option', 'metric'];
     function Probe() {
       const [theme, setTheme] = useState('light');
       const [src, setSrc] = useState('/foundation/avatar-a.png');
-      return <DesignSystemProvider theme={theme} onThemeChange={setTheme}>
+      return <DesignSystemProvider theme={theme} onThemeChange={setTheme} brandColor={brands.reference}>
         <main className="foundation-fixture">
           <ThemeToggle label="Appearance" lightLabel="Light" darkLabel="Dark" />
           <button type="button" id="avatar-a" onClick={() => setSrc('/foundation/avatar-a.png')}>Avatar A</button>

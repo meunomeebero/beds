@@ -19,6 +19,10 @@ quality. This lens does not automatically apply to dashboards, post-signup
 onboarding or cosmetic-only primitive maintenance; it does not authorize offer
 changes or establish conversion uplift.
 
+## Contrast color — mandatory for every product
+
+Owner decision, 2026-09-22: a pure black-and-white product looks raw and unfinished. Every consuming product must choose one deliberate contrast color and pass it as `brandColor`. Do not ship the neutral default without deciding. When the user has not chosen one, pick it yourself from the feeling the product should give its customers, state the reason in one sentence, and record it in the product's `AGENTS.md`. Follow [Contrast color](docs/design/espaco-library/FOUNDATIONS.md#contrast-color--mandatory-choice) for how to choose and where to use it.
+
 ## Component sourcing — beUI first, mandatory
 
 Before building or replacing any component, search beUI through its MCP (`https://mcp.beui.dev/mcp`) or static registry, and adopt the match instead of authoring from scratch. Do not wait for the user to ask. Order → beUI (same anatomy) → beUI modified → from scratch, with the reason recorded when nothing fits.

@@ -59,13 +59,13 @@ async function openProbe(page: Page, ssrMarkup?: string) {
     import React, { useEffect, useState } from 'react';
     import { createRoot, hydrateRoot } from 'react-dom/client';
     import 'beds/styles.css';
-    import { DataList, DesignSystemProvider, ProgressBar } from 'beds';
+    import { DataList, DesignSystemProvider, ProgressBar, brands } from 'beds';
     function Probe() {
       const [value, setValue] = useState(1.5);
       const [pending, setPending] = useState(null);
       useEffect(() => { window.__bedsHydrationComplete = true; }, []);
       return <main id="progress-data-list-probe">
-        <DesignSystemProvider theme="light">
+        <DesignSystemProvider theme="light" brandColor={brands.reference}>
           <div id="progress-cases">
             <ProgressBar label="Fractional" value={value} max={3} />
             <ProgressBar label="Below" value={-2} max={3} />

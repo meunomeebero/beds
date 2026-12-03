@@ -1,11 +1,12 @@
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ForwardedRef, type InputHTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { AnimatePresence, animate, LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, animate, LayoutGroup, motion } from 'motion/react';
 import { Icon, type IconName } from './foundation';
 import { cn } from './lib/utils';
 import { EASE_OUT, SPRING_LAYOUT, SPRING_PRESS } from './lib/ease';
 import { useHoverCapable } from './lib/hooks/use-hover-capable';
 import { useReducedMotionPreference } from './lib/hooks/use-reduced-motion';
 import './controls.css';
+import { LoadingBars } from './loading-bars';
 
 type ButtonProps = {
   label: string; onClick?: () => void; type?: 'button' | 'submit' | 'reset';
@@ -87,7 +88,7 @@ export function Button({ label, onClick, type = 'button', variant = 'secondary',
     )}
   >
     <motion.span className={cn('inline-flex items-center justify-center max-w-full', BUTTON_GAP[sizeKey])} animate={{ scale: pointerPressed && !reduce ? 0.97 : 1 }} transition={{ duration: reduce ? 0 : 0.12, ease: EASE_OUT }}>
-      {(busy || icon) && <motion.span aria-hidden className="inline-flex shrink-0" animate={busy && !reduce ? { rotate: 360 } : undefined} transition={busy && !reduce ? { repeat: Infinity, duration: 0.9, ease: 'linear' } : undefined}><Icon name={busy ? 'Loader2' : icon!} purpose="action" /></motion.span>}
+      {busy ? <LoadingBars /> : icon && <Icon name={icon} purpose="action" />}
       <span className="min-w-0 break-words">{label}</span>
     </motion.span>
   </motion.button>;
@@ -154,6 +155,14 @@ type FieldProps = {
 
 type TextFieldProps = FieldProps & { purpose?: 'settings' | 'connection'; type?: 'text' | 'email' | 'url' | 'tel' | 'password' };
 
+type DateFieldProps = Omit<FieldProps, 'placeholder' | 'inputMode' | 'spellCheck'> & {
+  /** Inclusive ISO-8601 calendar-date bounds delegated to the native date input. */
+  min?: string;
+  max?: string;
+  /** Native required semantics; validation and recovery remain caller-owned. */
+  required?: boolean;
+};
+
 function setForwardedRef<T>(ref: ForwardedRef<T>, node: T | null) {
   if (typeof ref === 'function') {
     ref(node);
@@ -177,7 +186,7 @@ function useFieldIds(description?: string, error?: string) {
 }
 
 function FieldNotes({ id, description, error, reserveErrorLine }: { id: string; description?: string; error?: string; reserveErrorLine?: boolean }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionPreference();
   const showError = Boolean(error) || Boolean(reserveErrorLine);
   return <>
     {description && <p id={`${id}-description`} className="text-xs leading-[18px] text-muted-foreground">{description}</p>}
@@ -204,7 +213,7 @@ const TEXT_INPUT_CONNECTION = 'h-10 py-1 px-4 text-[14px] leading-4 rounded-xl p
 /** Shake the field once when a new error appears — adopted from beUI `input` (state intent + reduce-motion guard). */
 function useErrorShake<T extends HTMLElement>(error?: string) {
   const ref = useRef<T>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionPreference();
   useEffect(() => {
     if (!ref.current || reduce || !error) return;
     animate(ref.current, { x: [0, -3, 3, -2, 2, 0] }, { duration: 0.28, ease: [0.36, 0.07, 0.19, 0.97] });
@@ -224,6 +233,26 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   </div>;
 });
 TextField.displayName = 'TextField';
+
+/**
+ * A labelled native calendar-date field. It intentionally has no picker, locale
+ * formatter or date arithmetic: browsers provide the platform date control while
+ * callers retain ISO values, bounds, validation and any business-date policy.
+ *
+ * The visual/error anatomy is the beUI `input` adaptation already used by
+ * TextField; beUI's wheel-picker was a no-fit for this native form control.
+ */
+export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField({ label, value, onChange, description, error, disabled, readOnly, name, autoComplete, focusOnError, reserveErrorLine, min, max, required }, forwardedRef) {
+  const { id, describedBy } = useFieldIds(description, error);
+  const inputRef = useErrorFocus<HTMLInputElement>(error, focusOnError);
+  const shakeRef = useErrorShake<HTMLDivElement>(error);
+  return <div className="grid gap-2 min-w-0" ref={shakeRef}>
+    <label htmlFor={id} className="text-sm font-medium leading-4 tracking-normal text-foreground">{label}</label>
+    <input ref={node => { inputRef.current = node; setForwardedRef(forwardedRef, node); }} id={id} type="date" name={name} autoComplete={autoComplete} value={value} onChange={event => onChange(event.target.value)} min={min} max={max} required={required} disabled={disabled} readOnly={readOnly} aria-invalid={Boolean(error) || undefined} aria-describedby={describedBy} className={cn(TEXT_INPUT_BASE, TEXT_INPUT_SETTINGS)} />
+    <FieldNotes id={id} description={description} error={error} reserveErrorLine={reserveErrorLine} />
+  </div>;
+});
+DateField.displayName = 'DateField';
 
 export const TextAreaField = forwardRef<HTMLTextAreaElement, FieldProps>(function TextAreaField({ label, value, onChange, description, error, placeholder, disabled, readOnly, name, autoComplete, inputMode, spellCheck, focusOnError, reserveErrorLine }, forwardedRef) {
   const { id, describedBy } = useFieldIds(description, error);
@@ -258,7 +287,7 @@ const TOGGLE_WRAPPER = 'relative box-border inline-flex items-center gap-2 min-h
 
 export function Checkbox({ label, checked, onChange, description, disabled }: ToggleProps) {
   const id = useId();
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionPreference();
   return <label data-disabled={disabled || undefined} className={cn('es-checkbox', TOGGLE_WRAPPER)}>
     <input type="checkbox" className="peer absolute inset-0 z-10 w-full h-full p-0 m-0 opacity-0" checked={checked} onChange={event => onChange(event.target.checked)} disabled={disabled} aria-describedby={description ? id : undefined} />
     <span aria-hidden className={cn('es-checkbox-box peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ring relative inline-flex shrink-0 items-center justify-center h-4 w-4 rounded-md border', 'border-input bg-surface text-bg', checked && 'border-foreground bg-foreground text-background')}>
@@ -279,7 +308,7 @@ export function Checkbox({ label, checked, onChange, description, disabled }: To
 
 export function Switch({ label, checked, onChange, description, disabled }: ToggleProps) {
   const id = useId();
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionPreference();
   return <label data-disabled={disabled || undefined} className={cn('es-switch', TOGGLE_WRAPPER, 'justify-between gap-4 py-2.5')}>
     <span className={cn(TOGGLE_LABEL, 'font-medium')}><span id={`${id}-label`}>{label}</span>{description && <small id={id} className={cn(TOGGLE_DESCRIPTION, 'text-xs leading-4')}>{description}</small>}</span>
     <input type="checkbox" role="switch" className="peer absolute inset-0 z-10 w-full h-full p-0 m-0 opacity-0" checked={checked} onChange={event => onChange(event.target.checked)} disabled={disabled} aria-labelledby={`${id}-label`} aria-describedby={description ? id : undefined} />
@@ -299,8 +328,8 @@ type Choice = { id: string; label: string; disabled?: boolean };
 /** Pill: 22px span (24px container incl. padding) · 13px label · joined: 36px row · label maintained as radiogroup with Arrow nav.
  *  Legacy class hooks (.es-segmented-choice, .es-segmented-choice-span) preserved for theme CSS like
  *  patterns.css `.es-account-appearance .es-segmented-choice > span { min-height: 20px }`. */
-const SEGMENTED_PILL = 'box-border inline-flex items-stretch min-w-0 max-w-full overflow-x-auto overscroll-x-contain [scroll-padding-inline:4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-0.5 p-px rounded-full bg-subtle';
-const SEGMENTED_JOINED = 'box-border inline-flex items-stretch min-w-0 max-w-full overflow-x-auto overscroll-x-contain [scroll-padding-inline:4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-0 h-9 rounded-lg bg-transparent shadow-[inset_0_0_0_1px_var(--es-border)]';
+const SEGMENTED_PILL = 'box-border inline-flex w-fit items-stretch min-w-0 max-w-full overflow-x-auto overscroll-x-contain [scroll-padding-inline:4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-0.5 p-px rounded-full bg-subtle';
+const SEGMENTED_JOINED = 'box-border inline-flex w-fit items-stretch min-w-0 max-w-full overflow-x-auto overscroll-x-contain [scroll-padding-inline:4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-0 h-9 rounded-lg bg-transparent shadow-[inset_0_0_0_1px_var(--es-border)]';
 const SEGMENTED_CHOICE = 'es-segmented-choice relative min-w-0 flex-none cursor-pointer';
 const SEGMENTED_SPAN_PILL = 'es-segmented-choice-span relative flex items-center justify-center min-h-[22px] px-2 rounded-full text-muted-foreground text-xs leading-4 tracking-normal font-medium whitespace-nowrap transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[-2px] peer-focus-visible:outline-ring';
 const SEGMENTED_SPAN_JOINED = 'es-segmented-choice-span relative flex items-center justify-center h-9 rounded-none bg-sidebar text-xs leading-4 tracking-normal font-medium whitespace-nowrap first:rounded-l-lg last:rounded-r-lg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[-2px] peer-focus-visible:outline-ring';
@@ -323,7 +352,7 @@ export function SegmentedControl({ label, value, options, onChange, variant = 'p
   label: string; value: string; options: Choice[]; onChange: (value: string) => void; variant?: 'pill' | 'joined';
 }) {
   const name = useId();
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionPreference();
   const groupRef = useRef<HTMLDivElement>(null);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [keyboardTarget, setKeyboardTarget] = useState<string | null>(null);
@@ -397,8 +426,8 @@ export function SegmentedControl({ label, value, options, onChange, variant = 'p
 }
 
 const TABS_LIST_ACTIVITY = 'inline-flex items-center gap-0.5 max-w-full min-h-[30px] p-0.5 border border-border-subtle rounded-lg bg-subtle pointer-coarse:min-h-11';
-const TABS_TAB_ACTIVITY = 'flex-1 min-w-0 min-h-6 px-2 border-0 rounded-md bg-transparent text-secondary text-xs leading-4 font-medium whitespace-nowrap cursor-pointer pointer-coarse:min-h-11 transition-colors motion-reduce:transition-none';
-const TABS_TAB_CONNECTION = 'min-h-7 px-2 border border-transparent rounded-lg text-sm leading-4 transition-colors motion-reduce:transition-none';
+const TABS_TAB_ACTIVITY = 'flex-1 min-w-0 min-h-6 px-2 border-0 rounded-md bg-transparent text-muted-foreground text-xs leading-4 font-medium whitespace-nowrap cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 transition-colors motion-reduce:transition-none';
+const TABS_TAB_CONNECTION = 'min-h-7 px-2 border border-transparent rounded-lg text-sm leading-4 disabled:cursor-not-allowed disabled:opacity-50 transition-colors motion-reduce:transition-none';
 const TABS_TAB_SELECTED = 'relative text-foreground';
 const TABS_PANEL_TRANSITION = { duration: 0.18, ease: EASE_OUT } as const;
 const TABS_EDGE_SIZE = 44;
@@ -410,7 +439,7 @@ export function Tabs({ label, value, items, onChange, variant = 'activity' }: {
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionPreference();
   const [edges, setEdges] = useState({ overflow: false, left: false, right: false });
   const [keyboardTarget, setKeyboardTarget] = useState<string | null>(null);
   const keyboardTargetRef = useRef<string | null>(null);
@@ -544,7 +573,7 @@ export function Tabs({ label, value, items, onChange, variant = 'activity' }: {
     const tabId = `${id}-tab-${item.id}`;
     const panelId = `${id}-panel-${item.id}`;
     const indicator = active && <motion.span layoutId={`${id}-${variant}-indicator`} initial={false} transition={keyboardInstant ? { duration: 0 } : SPRING_LAYOUT} className="es-tabs-indicator pointer-events-none absolute inset-0 rounded-[inherit] bg-surface shadow-[0_1px_2px_var(--es-border)]" data-tabs-indicator aria-hidden="true" />;
-    return <button key={item.id} ref={button => { tabRefs.current[item.id] = button; }} id={tabId} type="button" role="tab" aria-controls={panelId} aria-selected={active} tabIndex={active ? 0 : -1} disabled={item.disabled} onClick={event => { if (event.detail === 0) { const activation = keyboardActivation.current; keyboardActivation.current = null; if (activation?.id === item.id) return; propose(item.id, true); return; } propose(item.id, false); }} onKeyDown={event => navigate(event, item.id)} className={cn(variant === 'connection' && TABS_TAB_CONNECTION, variant === 'activity' && TABS_TAB_ACTIVITY, variant === 'settings' && 'es-settings-tab relative flex-none min-h-12 border-none px-0 pb-2 pt-0.5 rounded-md bg-transparent shadow-none text-sm leading-5 font-normal', active && (variant !== 'settings') && TABS_TAB_SELECTED)}>{variant === 'settings' ? <><span className="es-settings-tab-label relative z-10 block px-2.5 py-2 rounded-md">{item.label}</span>{active && <motion.span layoutId={`${id}-settings-indicator`} initial={false} transition={keyboardInstant ? { duration: 0 } : SPRING_LAYOUT} className="es-settings-tab-indicator" data-tabs-indicator aria-hidden="true" />}</> : <>{indicator}<span className="relative z-10">{item.label}</span></>}</button>;
+    return <button key={item.id} ref={button => { tabRefs.current[item.id] = button; }} id={tabId} type="button" role="tab" aria-controls={panelId} aria-selected={active} tabIndex={active ? 0 : -1} disabled={item.disabled} onClick={event => { if (event.detail === 0) { const activation = keyboardActivation.current; keyboardActivation.current = null; if (activation?.id === item.id) return; propose(item.id, true); return; } propose(item.id, false); }} onKeyDown={event => navigate(event, item.id)} className={cn(variant === 'connection' && TABS_TAB_CONNECTION, variant === 'activity' && TABS_TAB_ACTIVITY, variant === 'settings' && 'es-settings-tab relative flex-none min-h-12 border-none px-0 pb-2 pt-0.5 rounded-md bg-transparent shadow-none text-sm leading-5 font-normal disabled:cursor-not-allowed disabled:opacity-50', active && (variant !== 'settings') && TABS_TAB_SELECTED)}>{variant === 'settings' ? <><span className="es-settings-tab-label relative z-10 block px-2.5 py-2 rounded-md">{item.label}</span>{active && <motion.span layoutId={`${id}-settings-indicator`} initial={false} transition={keyboardInstant ? { duration: 0 } : SPRING_LAYOUT} className="es-settings-tab-indicator" data-tabs-indicator aria-hidden="true" />}</> : <>{indicator}<span className="relative z-10">{item.label}</span></>}</button>;
   });
   const tabList = <div ref={list} id={`${id}-list`} className={cn('es-tabs-list', variant === 'connection' && 'w-full min-w-0 min-h-9 p-1 border-0 rounded-xl bg-subtle overflow-x-auto overscroll-x-contain [scrollbar-width:thin] [scroll-padding-inline:36px]', variant === 'activity' && TABS_LIST_ACTIVITY, variant === 'settings' && 'flex items-stretch gap-1 w-full min-w-0 px-1 pt-1 pb-0 border-0 border-b border-border rounded-none bg-transparent overflow-x-auto overscroll-x-contain [scrollbar-width:thin] [scroll-padding-inline:36px]')} role="tablist" aria-label={label} onFocusCapture={event => { if (event.target instanceof HTMLElement && event.target.getAttribute('role') === 'tab') reveal(event.target, reduce || keyboardTarget !== null); }}>{variant === 'connection' ? <div className="grid items-center gap-0 min-w-0" style={connectionListStyle}>{tabButtons}</div> : tabButtons}</div>;
   // `rounded-[16px]` is an arbitrary value: BEDS tokens only ship --radius (8px) and the Tailwind scale

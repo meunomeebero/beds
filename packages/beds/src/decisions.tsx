@@ -3,6 +3,7 @@ import { Button } from './controls';
 import { Icon, type IconName } from './foundation';
 import { RadioGroup, type RadioOption } from './form-fields';
 import './decisions.css';
+import { LoadingBars } from './loading-bars';
 
 export type DecisionState = 'approval' | 'confirmation' | 'processing' | 'success' | 'skipped' | 'denied' | 'error';
 export type DecisionStatusProps = { state: DecisionState; label: string };
@@ -15,7 +16,7 @@ const statusIcons: Record<DecisionState, IconName> = {
 
 /** Passive operational label; callers announce meaningful updates separately. */
 export function DecisionStatus({ state, label }: DecisionStatusProps) {
-  return <span className="es-decision-status" data-state={state}><Icon name={statusIcons[state]} purpose="small" /><span>{label}</span></span>;
+  return <span className="es-decision-status" data-state={state}>{state === 'processing' ? <LoadingBars /> : <Icon name={statusIcons[state]} purpose="small" />}<span>{label}</span></span>;
 }
 
 export type DecisionActionsProps = {

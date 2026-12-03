@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Icon, Text } from './foundation';
 import { HelpLabel } from './overlays';
 import { SPRING_LAYOUT } from './lib/ease';
 import './layout.css';
+import { useReducedMotionPreference } from './lib/hooks/use-reduced-motion';
 
 type IconName = ComponentProps<typeof Icon>['name'];
 type NavigationAction = { href: string; onClick?: never } | { href?: never; onClick: () => void };
@@ -49,7 +50,7 @@ export function AppShell({ sidebar, header, children, collapsed, onCollapsedChan
   const sidebarId = useId();
   const contentId = useId();
   const contentRef = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionPreference();
   useEffect(() => {
     if (!mobile || !mobileOpen) return;
     if (returnFocusFrame.current !== null) {
@@ -123,7 +124,7 @@ export function SidebarSection({ label, children, purpose = 'default' }: { label
  * (title) and assistive technology (label).
  */
 export function NavItem({ label, icon, active = false, badge, locked, href, onClick }: { label: string; icon: IconName; active?: boolean; badge?: string; locked?: string } & (NavigationAction | LockedNavigation)) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionPreference();
   const navMotionId = useContext(NavMotionContext) ?? 'es-nav-active';
   const content = <span className="es-nav-content"><Icon name={icon} purpose="navigation" /><span className="es-nav-label">{label}</span>{badge && <span className="es-nav-badge">{badge}</span>}</span>;
   const activeIndicator = locked ? null : active
@@ -163,7 +164,23 @@ export function Inline({ children, gap = 'default', align = 'center' }: { childr
 /** Fixed two-column content relationship that stacks at the shared mobile breakpoint. */
 export function ResponsiveGrid({ children }: { children: ReactNode }) { return <div className="es-responsive-grid">{children}</div>; }
 export function Divider() { return <hr className="es-divider" />; }
-export function Surface({ children, role = 'panel' }: { children: ReactNode; role?: 'panel' | 'subtle' | 'raised' }) { return <div className={`es-surface es-surface--${role}`}>{children}</div>; }
+export type SurfaceProps = {
+  children: ReactNode;
+  role?: 'panel' | 'subtle' | 'raised';
+  /** Stable DOM target for a host-owned deep link or labelled relationship. */
+  id?: string;
+  /** Allows host-owned programmatic focus without adding the panel to tab order. */
+  focusTarget?: boolean;
+};
+
+/**
+ * Fixed visual panel. `focusTarget` is deliberately narrow: it supports focus
+ * restoration and deep links, but never creates a keyboard tab stop or owns
+ * scroll, selection, route, or request behavior.
+ */
+export function Surface({ children, role = 'panel', id, focusTarget = false }: SurfaceProps) {
+  return <div id={id} tabIndex={focusTarget ? -1 : undefined} className={`es-surface es-surface--${role}`}>{children}</div>;
+}
 
 /** Fixed anatomy for a compact horizontal collection card. Consumer supplies only factual content and controls. */
 export function CollectionCard({ avatar, identity, selection, title, metadata, actions }: {

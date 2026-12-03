@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppShell, Button, DesignSystemProvider, Dialog, Icon, Inline, PageHeader, SearchDialog, Select, Stack, Text, ThemeToggle, type SearchResult } from 'beds';
+import { AppShell, Button, DesignSystemProvider, Dialog, Icon, Inline, PageHeader, SearchDialog, Select, Stack, Text, ThemeToggle, type SearchResult, brands } from 'beds';
 
 const items: SearchResult[] = [
   { id: 'cv-product', categoryId: 'resumes', label: 'Currículo — Product designer', description: 'Currículos · Atualizado hoje', icon: 'FileText', keywords: 'design produto figma' },
@@ -34,7 +34,7 @@ export default function SearchDialogPage() {
   ].map((item, index) => ({ ...item, id: `${item.id}-${index}` })) : items;
   const state = example === 'loading' ? { kind: 'loading' as const, label: 'Buscando resultados…' }
     : example === 'error' ? { kind: 'error' as const, title: 'Não foi possível buscar', description: 'Tente novamente para carregar os resultados. Seu termo de busca foi mantido.', retry: { label: 'Tentar novamente', onClick: () => setExample('ready') } } : undefined;
-  return <DesignSystemProvider theme={theme} onThemeChange={setTheme}>
+  return <DesignSystemProvider theme={theme} onThemeChange={setTheme} brandColor={brands.reference}>
     <AppShell sidebar={<ThemeToggle lightLabel="Claro" darkLabel="Escuro" />} contentWidth="home" collapsed={collapsed} onCollapsedChange={setCollapsed} mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen}>
       <Stack gap="section">
         <PageHeader title="Busca global" leading={<Icon name="Search" purpose="feature" />} description="Currículos e vagas no mesmo lugar. Exemplo com dados fictícios." />

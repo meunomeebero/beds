@@ -12,7 +12,7 @@ Current visuals come from [Foundations](FOUNDATIONS.md), not the old prototype o
 |---|---|
 | Provider |`DesignSystemProvider`, imported from `beds` |
 | Theme |Required `light` or `dark`; caller state; optional `onThemeChange` callback drives real theme selection |
-| Brand |Optional `brandColor`; exactly one six-digit `#RRGGBB`; default `brands.reference`; Curriculol `brands.curriculol` =`#ffa133` |
+| Brand |Required by policy: every product passes a deliberately chosen contrast `brandColor` ([how to choose](FOUNDATIONS.md#contrast-color--mandatory-choice)); exactly one six-digit `#RRGGBB`; Curriculol `brands.curriculol` =`#ffa133`, Hyppo `#d0f300`. The type still defaults to `brands.reference` until a release makes the prop required; relying on that default is a review finding |
 | Brand foreground |Internally selected fixed black/white for contrast; no caller `onBrand` color |
 | Brand preset |Literal, same-file const/preset object, or exported `brands.reference/curriculol`; no arbitrary runtime palette or alpha color |
 | Component variants |Fixed semantic enums such as content context, control purpose, neutral/brand emphasis; no arbitrary lengths/colors/fonts |
@@ -90,7 +90,7 @@ Guard fixtures must include a valid library composition plus invalid native elem
 | Step | Output |
 |---|---|
 |1. Add package |Use `beds` workspace/package dependency; preserve React19 peer boundary and Inter/OFL assets |
-|2. Choose one brand |Store provider preset; choose controlled initial theme; no copied local token stylesheet |
+|2. Choose one contrast color |Pick it from the product's intended feeling, record the reason in the product `AGENTS.md`, store the provider preset; choose controlled initial theme; no copied local token stylesheet |
 |3. Compose |Shell, headers, forms, chat and overlays from public primitives; app owns data and route wiring |
 |4. Specify gaps |Missing visual pattern → documented library addition; no temporary native styled wrapper |
 |5. Configure guard |Explicit consumer UI roots; package contract plus consumer check in CI |

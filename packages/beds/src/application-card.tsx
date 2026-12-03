@@ -4,6 +4,7 @@ import { Badge } from './feedback';
 import { MeterSegments } from './meter-segments';
 import { DropdownMenu, HelpLabel, Select } from './overlays';
 import './application-card.css';
+import { LoadingBars } from './loading-bars';
 
 export type ApplicationScore =
   | { kind: 'fit' | 'match'; value: number; explanation: string }
@@ -93,7 +94,7 @@ export function ApplicationCard({ purpose = 'default', title, company, companyIm
       {score && <Score score={score} />}
       {(documents.length > 0 || age) && <div className="es-application-artifacts">{documents.length > 0 && <div className="es-application-documents">{documents.map(document => <button key={document.id} type="button" onClick={document.onOpen} aria-label={`Abrir ${document.label} de ${title}`}><Icon name="FileText" purpose="small" />{document.label}<Icon name="Check" purpose="small" /></button>)}</div>}{age && <span className="es-application-age">{age}</span>}</div>}
       {feedback && <p className="es-application-feedback">{feedback}</p>}
-      <div className="es-application-actions">{purpose === 'kanban' && statusControl}<button className="es-application-details-action" type="button" onClick={onOpen}>{detailsLabel}<Icon name="ArrowUpRight" purpose="small" /></button>{primaryAction && <button type="button" className="es-application-primary" onClick={primaryAction.onClick} disabled={primaryAction.disabled || primaryAction.busy} aria-busy={primaryAction.busy || undefined}>{primaryAction.busy && <Icon name="Loader2" purpose="small" />}{primaryAction.label}<Icon name="ArrowRight" purpose="small" /></button>}{safeHref && !primaryAction && <a className="es-application-details-action" href={safeHref} target="_blank" rel="noopener noreferrer">Ver vaga<Icon name="ArrowUpRight" purpose="small" /><span className="es-visually-hidden"> (abre em outra aba)</span></a>}</div>
+      <div className="es-application-actions">{purpose === 'kanban' && statusControl}<button className="es-application-details-action" type="button" onClick={onOpen}>{detailsLabel}<Icon name="ArrowUpRight" purpose="small" /></button>{primaryAction && <button type="button" className="es-application-primary" onClick={primaryAction.onClick} disabled={primaryAction.disabled || primaryAction.busy} aria-busy={primaryAction.busy || undefined}>{primaryAction.busy && <LoadingBars />}{primaryAction.label}<Icon name="ArrowRight" purpose="small" /></button>}{safeHref && !primaryAction && <a className="es-application-details-action" href={safeHref} target="_blank" rel="noopener noreferrer">Ver vaga<Icon name="ArrowUpRight" purpose="small" /><span className="es-visually-hidden"> (abre em outra aba)</span></a>}</div>
     </div>
   </article>;
 }

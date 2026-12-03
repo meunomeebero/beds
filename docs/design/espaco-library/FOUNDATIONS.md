@@ -496,6 +496,7 @@ not measured CSS from the supplied raster. Existing CommandPalette unchanged.
 | Welcome dialog | 480px maximum; r24; 200px artwork; 24px content inset; height follows content |
 | Button | Default min32px/r8; compact min28px/r6; welcome min40px/r12; connection min40px/r10 |
 | Field / field selector | Settings min36px/r8; field selector width224px; connection field min40px/r10 |
+| RangeSlider | Native range input;40px track target/44px coarse;4px visual rail;4×24px thumb;focus perimeter2px;logical fill/RTL;value and label use existing text roles |
 | Theme / pill segment | 24px group; 22px options; 1px inset/2px gap. Account overrides are scoped above. |
 | Activity tabs | 30px minimum group; 24px minimum tabs; 2px inset/gap; r8/r6 |
 | Connection tabs | 16px shell radius; 53px strip; 8px inset; distributed 36px tablist/r10; 28px options. Desktop panel16/32/32px; mobile16/16/24px. |
@@ -580,6 +581,19 @@ Adopted sidebar dimensions/type and retained compact control roles remain on mob
 
 Source durations150/250/400ms and ease-out `cubic-bezier(.16,1,.3,1)` are D; sidebar width/hover150ms also observed in computed styles. Declared reduced-motion rules are not full accessibility verification. Only implemented, reviewed motion paths belong to the package contract; do not invent decorative animation while filling missing states.
 
+## Contrast color — mandatory choice
+
+Owner decision, 2026-09-22. Neutrals give structure; one contrast color gives the product its identity. A product with only black, white and gray reads as raw and unfinished, so every consumer passes a deliberate `brandColor`. It is still exactly one color. Functional blue, success, warning and error remain separate and never double as the brand.
+
+**Choosing it (agent task when the user has not decided):**
+
+1. Name the feeling the product should give its customers in two or three words, based on its audience and promise. Examples: "energy, money, new" or "calm, trust, focus".
+2. Pick a hue that carries that feeling and stays distinct from the functional colors. Starting points, not rules: electric lime or yellow for energy, speed and money (Hyppo `#d0f300`); orange for warmth and optimism (Curriculol `#ffa133`); violet for creativity and premium; teal or green for growth and health; pink or coral for playful and social. Avoid pure blue `#0077e6`–like hues and red, which read as links and errors.
+3. Prefer saturated colors with clear presence against both `#ffffff` and `#191919`. BEDS derives black or white foreground on brand fills, and `--es-brand-ink` keeps light brands visible as decoration on light surfaces.
+4. Record the color and its one-sentence reason in the product's `AGENTS.md` so later agents keep it.
+
+**Using it:** primary CTAs and their hover fills, selected or active states, small identity marks (logo accent, highlighter under key headline words, decorative strokes such as `HandDrawnArrow`) and progress. Keep it to a few focal points per screen. Never use it for body text, large page backgrounds or multiple competing CTAs. Brand is never the only carrier of meaning.
+
 ## Complete canonical token register
 
 Most names below are historical aliases into the shadcn contract of the same theme blocks (see "Token contract" above): `--es-bg`→`--background`, `--es-text`→`--foreground`, `--es-primary`→`--primary`, `--es-surface`→`--card`, `--es-subtle`→`--muted`, `--es-secondary`→`--muted-foreground`, `--es-hover`→`--accent`, `--es-error`→`--destructive`, `--es-border`→`--border`, `--es-control-border`→`--input`, `--es-focus`→`--ring`, `--es-sidebar`→`--sidebar`. Values stay identical. Extensions without a shadcn equivalent stay `--es-*` permanently.
@@ -598,6 +612,7 @@ The dated89-token paragraph above is the September14 snapshot.
 | Token | Exact default value |
 |---|---|
 | `--es-mono` | `'Espaco Geist Mono',ui-monospace,monospace` |
+| `--font-hand` | `'Espaco Caveat','Segoe Print','Bradley Hand',cursive` (handwritten notes only) |
 | `--es-font` | `'Espaco Inter',Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif` |
 | `--es-info` | `#0077e6` |
 | `--es-success` | `#15b042` |
@@ -718,10 +733,11 @@ Approved corrections of decisions that violated accessibility or ergonomics (not
 
 | Token | Value / ownership |
 |---|---|
-| `--es-brand` |Validated provider `brandColor`; reference default`#d0f300`; Curriculol preset`#ffa133`; the only configurable visual color |
+| `--es-brand` |Validated provider `brandColor`, the product's mandatory [contrast color](#contrast-color--mandatory-choice); reference default`#d0f300`; Curriculol preset`#ffa133`; the only configurable visual color |
 | `--es-on-brand` |Internally derived`#000000` or`#ffffff` from brand relative luminance; not a second consumer option |
+| `--es-brand-ink` |Decorative brand stroke: light theme mixes 70% `--es-brand` with `--es-heading` in oklab so light brands stay visible; dark theme is `--es-brand`. Never text color. |
 
-Font-face registration stays fixed: Inter normal/italic weights100..900 andGeist Mono normal400. Contextual dimensions such as welcome24px radius,code12px radius,40px connection controls andadopted sidebar31px rows remain component-owned values even when not separate tokens. Consumers cannot select raw pixel values. Any token or contextual-value change requires matching documentation andfocused light/dark visual verification. Current sidebar/dark checks are recorded in [Validation](VALIDATION.md).
+Font-face registration stays fixed: Inter normal/italic weights100..900, Geist Mono normal400 and Caveat normal 400..700 (handwritten `HandDrawnArrow` notes only; never interface text). Contextual dimensions such as welcome24px radius,code12px radius,40px connection controls andadopted sidebar31px rows remain component-owned values even when not separate tokens. Consumers cannot select raw pixel values. Any token or contextual-value change requires matching documentation andfocused light/dark visual verification. Current sidebar/dark checks are recorded in [Validation](VALIDATION.md).
 ## OTP — supplied-code adaptation
 
 A: 56px maximum square slots, shrinking within parent;12px radius/gap;24px maximum tabular digits;semantic subtle/text/border tokens;2px focus perimeter. No new palette. Supplied Tailwind/Tabler dependencies replaced by BEDS CSS and decorative separator. Missing sweep/bounce CSS and traveling spring ring not ported;180ms digit entry only, disabled under reduced motion. No automatic processing animation on complete input. Product owner visual acceptance pending.

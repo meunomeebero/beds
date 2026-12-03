@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { AppShell, Button, DesignSystemProvider, Inline, PageHeader, ResultsStatus, SettingsForm, SettingsGroup, Stack, TextField, ThemeToggle } from 'beds';
+import { AppShell, Button, DesignSystemProvider, Inline, PageHeader, ResultsStatus, SettingsForm, SettingsGroup, Stack, TextField, ThemeToggle, brands } from 'beds';
 
 export default function SettingsFormPage() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark');
@@ -9,7 +9,7 @@ export default function SettingsFormPage() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
-  return <DesignSystemProvider theme={theme} onThemeChange={setTheme}>
+  return <DesignSystemProvider theme={theme} onThemeChange={setTheme} brandColor={brands.reference}>
     <AppShell sidebar={<ThemeToggle />} contentWidth="home" collapsed={collapsed} onCollapsedChange={setCollapsed} mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen}>
       <Stack gap="section"><PageHeader title="Formulário de configurações" description="Enter, validação e retorno local. Nenhuma requisição." />
         <SettingsGroup title="Identidade"><SettingsForm label="Editar identidade" onSubmit={() => {
