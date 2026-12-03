@@ -21,7 +21,8 @@ async function measure(page: Page, placeholderLabels: string[]): Promise<Record<
     };
     const ratio = (fg: ReturnType<typeof parse>, bg: ReturnType<typeof parse>) => {
       const [x, y] = [lum(fg), lum(bg)].sort((p, q) => q - p);
-      return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
+      // Raw ratio: WCAG thresholds are not rounded (round only when displaying).
+      return (x + 0.05) / (y + 0.05);
     };
     const fieldOf = (label: string) => {
       const labelNode = [...document.querySelectorAll('label')].find(node => node.textContent?.trim() === label)!;
@@ -43,11 +44,16 @@ async function measure(page: Page, placeholderLabels: string[]): Promise<Record<
     const editable = fieldOf('Nome do exemplo');
     const disabled = fieldOf('Campo indisponível');
     const readOnlyBg = backgroundOf(readOnly);
-    const disabledBg = backgroundOf(disabled.parentElement ?? disabled);
+    // The field paints its own background, then the whole control is drawn at its opacity over what sits behind it.
+    const disabledBehind = backgroundOf(disabled.parentElement ?? disabled);
+    const disabledOpacity = Number(getComputedStyle(disabled).opacity);
+    const disabledOwn = parse(getComputedStyle(disabled).backgroundColor);
+    const disabledField = disabledOwn.a > 0 ? over(disabledOwn, disabledBehind) : disabledBehind;
+    const disabledBg = over(disabledField, disabledBehind, disabledOpacity);
     result.readOnly = {
       readOnlySameAsValue: getComputedStyle(readOnly).color === getComputedStyle(editable).color,
       readOnlyVsField: ratio(over(parse(getComputedStyle(readOnly).color), readOnlyBg), readOnlyBg),
-      disabledVsField: ratio(over(parse(getComputedStyle(disabled).color), disabledBg, Number(getComputedStyle(disabled).opacity)), disabledBg),
+      disabledVsField: ratio(over(over(parse(getComputedStyle(disabled).color), disabledField), disabledBehind, disabledOpacity), disabledBg),
     };
     return result as Record<string, number> & { readOnly: Measure };
   }, placeholderLabels);
@@ -59,7 +65,8 @@ for (const theme of ['light', 'dark'] as const) {
     const labels = ['Nome do produto (exemplo)', 'Nota do produto (exemplo)', 'Buscar exemplos'];
     await expect(page.getByLabel(labels[0])).toBeVisible();
     const result = await measure(page, labels);
-    test.info().annotations.push({ type: 'measure', description: JSON.stringify(result) });
+    const shown = JSON.stringify(result, (_key, value) => typeof value === 'number' ? Math.round(value * 100) / 100 : value);
+    test.info().annotations.push({ type: 'measure', description: shown });
     for (const label of labels) expect(result[label], label).toBeGreaterThanOrEqual(4.5);
     expect(result.readOnly.readOnlySameAsValue).toBe(true);
     expect(result.readOnly.readOnlyVsField).toBeGreaterThanOrEqual(7);
