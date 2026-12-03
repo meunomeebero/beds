@@ -26,3 +26,25 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     expect(nextTop - fieldBottom).toBeLessThan(48);
   });
 }
+
+/** While focused, typing keeps the growing field's foot in view (rc.7), even when it started at the viewport edge. */
+test('typing in a product text area at the viewport edge keeps the line being typed in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/?view=catalog&theme=light');
+  const supported = await page.evaluate(() => CSS.supports('field-sizing', 'content'));
+  test.skip(!supported, 'Browser without field-sizing does not grow the field while typing.');
+  const field = page.getByLabel('Nota do produto (exemplo)');
+  // Put the empty field's count line exactly at the viewport's bottom edge.
+  await field.evaluate(node => { const count = [...node.parentElement!.querySelectorAll('p')].find(p => /\/500$/.test(p.textContent ?? ''))!; const rect = count.getBoundingClientRect(); window.scrollBy(0, rect.bottom - window.innerHeight); });
+  await field.focus();
+  for (let line = 0; line < 12; line += 1) { await page.keyboard.type(`Linha ${line + 1} da nota`); await page.keyboard.press('Enter'); }
+  const state = await field.evaluate(node => {
+    const count = [...node.parentElement!.querySelectorAll('p')].find(p => /\/500$/.test(p.textContent ?? ''))!;
+    return { height: node.getBoundingClientRect().height, fieldBottom: node.getBoundingClientRect().bottom, countText: count.textContent, countBottom: count.getBoundingClientRect().bottom, viewport: window.innerHeight };
+  });
+  expect(state.height).toBeGreaterThan(120);
+  expect(state.countText).toMatch(/^\d+\/500$/);
+  // The field and the count under it (the foot) stay in view while typing.
+  expect(state.fieldBottom).toBeLessThanOrEqual(state.viewport + 0.5);
+  expect(state.countBottom).toBeLessThanOrEqual(state.viewport + 0.5);
+});

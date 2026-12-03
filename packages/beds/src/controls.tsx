@@ -326,7 +326,7 @@ const TEXT_INPUT_SETTINGS = 'h-9 py-1 px-2.5 text-sm leading-[20px] rounded-lg p
 const TEXT_INPUT_CONNECTION = 'h-10 py-1 px-4 text-[14px] leading-4 rounded-xl pointer-coarse:h-10 pointer-coarse:text-[16px] pointer-coarse:leading-6';
 /** beUI `input` anatomy (https://beui.dev/r/input): 44px pill, 14px inline padding, 16px text on every pointer. */
 const TEXT_INPUT_FIELD = 'h-11 py-0 px-3.5 text-[16px] leading-6 rounded-full';
-/** Product text area: grows with what is written from a 96px floor up to 280px, then scrolls inside (`field-sizing: content` in controls.css), so a long text never pushes the actions or notes below away. */
+/** Product text area: grows with what is written from a 96px floor up to 280px, then scrolls inside (`field-sizing: content` in controls.css). While focused, typing keeps the field's foot (its last note, or the field) in view as it grows. */
 const TEXT_AREA_FIELD = 'min-h-24 py-2.5 px-3.5 text-[16px] leading-6 rounded-[20px]';
 const TEXT_AREA_SETTINGS = 'min-h-25 py-2 px-2.5 text-sm leading-[20px] rounded-lg pointer-coarse:text-[16px] pointer-coarse:leading-6';
 /* A field with an inline action draws the pill on a wrapper so typed text never runs under the button: the ring follows the input's
@@ -344,6 +344,23 @@ const FIELD_LABEL_PRODUCT = 'px-1 text-[14px] leading-5 font-medium tracking-nor
 const FIELD_LABEL_SETTINGS = 'text-sm font-medium leading-4 tracking-normal text-foreground';
 
 /** Shake the field once when a new error appears — beUI `input` values (6px, 450ms) with a reduce-motion guard. */
+/**
+ * While the person types in a product text area, keep the field's foot (the notes under it, such as a character count) in
+ * view as the field grows: without it, a growing field near a sticky bar or the viewport edge hides the
+ * line being typed. `block: 'nearest'` is a no-op when already visible; a consumer with a sticky bar reserves its height with
+ * `scroll-padding-block-end` on the scroller.
+ */
+function useFollowGrowth(ref: RefObject<HTMLTextAreaElement | null>, value: string, enabled: boolean) {
+  useLayoutEffect(() => {
+    const field = ref.current;
+    if (!enabled || !field || field.ownerDocument.activeElement !== field) return;
+    // The foot is the stack's last child that renders a box (the notes; the warning/error wrapper is display:contents
+    // while empty): bringing it in view shows everything above it that fits, the field's bottom included.
+    const foot = [...(field.parentElement?.children ?? [])].reverse().find(child => child.getClientRects().length > 0) ?? field;
+    foot.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [ref, value, enabled]);
+}
+
 function useErrorShake<T extends HTMLElement>(error?: string) {
   const ref = useRef<T>(null);
   const reduce = useReducedMotionPreference();
@@ -398,6 +415,7 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
   const inputRef = useErrorFocus<HTMLTextAreaElement>(error, focusOnError);
   const shakeRef = useErrorShake<HTMLDivElement>(error);
   const product = purpose === 'field';
+  useFollowGrowth(inputRef, value, product);
   return <div className={product ? FIELD_STACK_PRODUCT : FIELD_STACK_SETTINGS} ref={shakeRef}>
     <label htmlFor={id} className={product ? FIELD_LABEL_PRODUCT : FIELD_LABEL_SETTINGS}>{label}</label>
     <textarea ref={node => { inputRef.current = node; setForwardedRef(forwardedRef, node); }} id={id} name={name} autoComplete={autoComplete} inputMode={inputMode} spellCheck={spellCheck} maxLength={maxLength} value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} disabled={disabled} readOnly={readOnly} aria-invalid={Boolean(error) || undefined} aria-describedby={describedBy} data-purpose={purpose} className={cn('es-textarea', TEXT_INPUT_BASE, product ? TEXT_AREA_FIELD : TEXT_AREA_SETTINGS, 'resize-y align-top')} />
